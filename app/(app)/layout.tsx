@@ -74,6 +74,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/spare-parts", label: "Spare Parts", show: hasPerm("maintenance.read") },
     { href: "/technicians", label: "Technicians", show: hasPerm("maintenance.read") },
   ].filter((n) => n.show);
+  const visibleConditionNav = [
+    { href: "/alert-rules", label: "Alert Rules", show: hasPerm("alert.read") },
+    { href: "/condition-rules", label: "Condition Rules", show: hasPerm("condition.view") },
+    { href: "/failure-events", label: "Failure Events", show: hasPerm("condition.view") },
+    { href: "/maintenance-recommendations", label: "Recommendations", show: hasPerm("condition.view") },
+    { href: "/manual-overrides", label: "Manual Overrides", show: hasPerm("condition.view") },
+  ].filter((n) => n.show);
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
@@ -87,6 +94,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
               <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Reference Data</div>
               {visibleRefNav.map((n) => (
+                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
+              ))}
+            </div>
+          )}
+          {visibleConditionNav.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Condition Monitoring</div>
+              {visibleConditionNav.map((n) => (
                 <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
               ))}
             </div>

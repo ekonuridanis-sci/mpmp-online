@@ -360,6 +360,190 @@ export function technicianOut(t: TechnicianRow) {
   };
 }
 
+export interface AlertRuleRow {
+  id: string;
+  code: string;
+  name: string;
+  kpi_code: string;
+  direction: string;
+  warning_threshold: string | null;
+  critical_threshold: string | null;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function alertRuleOut(r: AlertRuleRow) {
+  return {
+    id: r.id,
+    code: r.code,
+    name: r.name,
+    kpi_code: r.kpi_code,
+    direction: r.direction,
+    warning_threshold: r.warning_threshold !== null ? parseFloat(r.warning_threshold) : null,
+    critical_threshold: r.critical_threshold !== null ? parseFloat(r.critical_threshold) : null,
+    is_active: r.is_active,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  };
+}
+
+export interface ConditionRuleRow {
+  id: string;
+  code: string;
+  name: string;
+  machine_type_id: string;
+  target_code: string;
+  rule_type: string;
+  warning_threshold: string | null;
+  critical_threshold: string | null;
+  resulting_status: string;
+  alert_severity: string;
+  is_enabled: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function conditionRuleOut(r: ConditionRuleRow) {
+  return {
+    id: r.id,
+    code: r.code,
+    name: r.name,
+    machine_type_id: r.machine_type_id,
+    target_code: r.target_code,
+    rule_type: r.rule_type,
+    warning_threshold: r.warning_threshold !== null ? parseFloat(r.warning_threshold) : null,
+    critical_threshold: r.critical_threshold !== null ? parseFloat(r.critical_threshold) : null,
+    resulting_status: r.resulting_status,
+    alert_severity: r.alert_severity,
+    is_enabled: r.is_enabled,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  };
+}
+
+export interface FailureCodeRow {
+  id: string;
+  code: string;
+  category: string;
+  description: string | null;
+  is_active: boolean;
+  created_at: string | Date;
+}
+
+export function failureCodeOut(f: FailureCodeRow) {
+  return {
+    id: f.id,
+    code: f.code,
+    category: f.category,
+    description: f.description,
+    is_active: f.is_active,
+    created_at: f.created_at,
+  };
+}
+
+export interface FailureEventRow {
+  id: string;
+  machine_id: string;
+  failure_code_id: string;
+  detected_at: string | Date;
+  classified_by: string | null;
+  classified_at: string | Date;
+  severity: string;
+  description: string | null;
+  work_order_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function failureEventOut(e: FailureEventRow) {
+  return {
+    id: e.id,
+    machine_id: e.machine_id,
+    failure_code_id: e.failure_code_id,
+    detected_at: e.detected_at,
+    classified_by: e.classified_by,
+    classified_at: e.classified_at,
+    severity: e.severity,
+    description: e.description,
+    work_order_id: e.work_order_id,
+    is_demo: e.is_demo,
+    created_at: e.created_at,
+  };
+}
+
+export interface MaintenanceRecommendationRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  condition_rule_id: string | null;
+  recommended_action: string;
+  urgency: string;
+  status: string;
+  reviewed_by: string | null;
+  reviewed_at: string | Date | null;
+  approved_by: string | null;
+  approved_at: string | Date | null;
+  rejection_reason: string | null;
+  maintenance_request_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function maintenanceRecommendationOut(r: MaintenanceRecommendationRow) {
+  return {
+    id: r.id,
+    machine_id: r.machine_id,
+    organization_id: r.organization_id,
+    condition_rule_id: r.condition_rule_id,
+    recommended_action: r.recommended_action,
+    urgency: r.urgency,
+    status: r.status,
+    reviewed_by: r.reviewed_by,
+    reviewed_at: r.reviewed_at,
+    approved_by: r.approved_by,
+    approved_at: r.approved_at,
+    rejection_reason: r.rejection_reason,
+    maintenance_request_id: r.maintenance_request_id,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+  };
+}
+
+export interface ManualOverrideRow {
+  id: string;
+  machine_id: string;
+  parameter_id: string;
+  original_value: string | null;
+  override_value: string;
+  reason: string;
+  requested_by: string | null;
+  approved_by: string | null;
+  status: string;
+  expires_at: string | Date | null;
+  created_at: string | Date;
+}
+
+export function manualOverrideOut(o: ManualOverrideRow) {
+  return {
+    id: o.id,
+    machine_id: o.machine_id,
+    parameter_id: o.parameter_id,
+    original_value: o.original_value !== null ? parseFloat(o.original_value) : null,
+    override_value: parseFloat(o.override_value),
+    reason: o.reason,
+    requested_by: o.requested_by,
+    approved_by: o.approved_by,
+    status: o.status,
+    expires_at: o.expires_at,
+    created_at: o.created_at,
+  };
+}
+
 export function calcResultOut(r: CalcResultRow) {
   return {
     id: r.id,

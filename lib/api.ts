@@ -159,6 +159,43 @@ export const api = {
   getWorkOrder: (id: string) => request<any>(`/work-orders/${id}`),
   createWorkOrder: (data: { machine_id: string; title: string; maintenance_type?: string; priority?: string; notes?: string }) =>
     request<any>("/work-orders", { method: "POST", body: JSON.stringify(data) }),
+  // Machine types (reference)
+  listMachineTypes: () => request<any[]>("/machine-types"),
+  // Alert rules
+  listAlertRules: () => request<any[]>("/alert-rules"),
+  createAlertRule: (data: { code: string; name: string; kpi_code: string; direction: string; warning_threshold?: number; critical_threshold?: number }) =>
+    request<any>("/alert-rules", { method: "POST", body: JSON.stringify(data) }),
+  updateAlertRule: (id: string, data: { name?: string; warning_threshold?: number; critical_threshold?: number; is_active?: boolean }) =>
+    request<any>(`/alert-rules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteAlertRule: (id: string) => request<void>(`/alert-rules/${id}`, { method: "DELETE" }),
+  // Condition rules
+  listConditionRules: (machineTypeId?: string) => request<any[]>(`/condition-rules${machineTypeId ? `?machine_type_id=${machineTypeId}` : ""}`),
+  createConditionRule: (data: {
+    code: string; name: string; machine_type_id: string; target_code: string; rule_type: string;
+    warning_threshold?: number; critical_threshold?: number; resulting_status: string; alert_severity: string;
+  }) => request<any>("/condition-rules", { method: "POST", body: JSON.stringify(data) }),
+  updateConditionRule: (id: string, data: { name?: string; warning_threshold?: number; critical_threshold?: number; is_enabled?: boolean }) =>
+    request<any>(`/condition-rules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  // Failure codes & events
+  listFailureCodes: () => request<any[]>("/failure-codes"),
+  createFailureCode: (data: { code: string; category: string; description?: string }) =>
+    request<any>("/failure-codes", { method: "POST", body: JSON.stringify(data) }),
+  listFailureEvents: (machineId?: string) => request<any[]>(`/failure-events${machineId ? `?machine_id=${machineId}` : ""}`),
+  createFailureEvent: (data: { machine_id: string; failure_code_id: string; detected_at: string; severity: string; description?: string }) =>
+    request<any>("/failure-events", { method: "POST", body: JSON.stringify(data) }),
+  // Maintenance recommendations
+  listMaintenanceRecommendations: () => request<any[]>("/maintenance-recommendations"),
+  createMaintenanceRecommendation: (data: { machine_id: string; condition_rule_id?: string; recommended_action: string; urgency: string }) =>
+    request<any>("/maintenance-recommendations", { method: "POST", body: JSON.stringify(data) }),
+  reviewRecommendation: (id: string) => request<any>(`/maintenance-recommendations/${id}/review`, { method: "POST" }),
+  approveRecommendation: (id: string) => request<any>(`/maintenance-recommendations/${id}/approve`, { method: "POST" }),
+  rejectRecommendation: (id: string, reason: string) =>
+    request<any>(`/maintenance-recommendations/${id}/reject`, { method: "POST", body: JSON.stringify({ rejection_reason: reason }) }),
+  // Manual overrides
+  listManualOverrides: (machineId?: string) => request<any[]>(`/manual-overrides${machineId ? `?machine_id=${machineId}` : ""}`),
+  createManualOverride: (data: { machine_id: string; parameter_id: string; original_value?: number; override_value: number; reason: string; expires_at?: string }) =>
+    request<any>("/manual-overrides", { method: "POST", body: JSON.stringify(data) }),
+  revokeManualOverride: (id: string) => request<any>(`/manual-overrides/${id}/revoke`, { method: "POST" }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);
