@@ -1,0 +1,86 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { api, getToken, clearToken } from "@/lib/api";
+
+const NAV = [
+  { href: "/dashboard", label: "Dashboard" },
+  { href: "/machines", label: "Machines (Boiler Monitoring)" },
+  { href: "/energy", label: "Energy Dashboard" },
+  { href: "/emissions", label: "Emission Dashboard" },
+  { href: "/alerts", label: "Alerts" },
+  { href: "/maintenance", label: "Maintenance" },
+  { href: "/data-import", label: "Data Import" },
+  { href: "/reports", label: "Reports" },
+];
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [user, setUser] = useState<any>(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    if (!getToken()) {
+      router.replace("/login");
+      return;
+    }
+    api
+      .me()
+      .then(setUser)
+      .catch(() => {
+        clearToken();
+        router.replace("/login");
+      })
+      .finally(() => setChecked(true));
+  }, [router]);
+
+  if (!checked) return <div style={{ padding: 40 }}>Loading...</div>;
+
+  return (
+    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
+      <aside style={{ width: 240, background: "#0f172a", color: "#e2e8f0", padding: 20 }}>
+        <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 24 }}>MPMP</div>
+        <nav>
+          {NAV.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              style={{
+                display: "block",
+                padding: "10px 12px",
+                borderRadius: 6,
+                marginBottom: 4,
+                color: pathname?.startsWith(n.href) ? "#fff" : "#94a3b8",
+                background: pathname?.startsWith(n.href) ? "#1e293b" : "transparent",
+                textDecoration: "none",
+                fontSize: 14,
+              }}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
+        <div style={{ position: "absolute", bottom: 20, fontSize: 12, color: "#64748b" }}>
+          {user && (
+            <>
+              <div>{user.full_name}</div>
+              <div>{user.roles?.join(", ")}</div>
+              <button
+                onClick={() => {
+                  clearToken();
+                  router.push("/login");
+                }}
+                style={{ marginTop: 8, background: "none", border: "1px solid #334155", color: "#e2e8f0", padding: "4px 10px", borderRadius: 4, cursor: "pointer" }}
+              >
+                Sign out
+              </button>
+            </>
+          )}
+        </div>
+      </aside>
+      <main style={{ flex: 1, padding: 32, background: "#f8fafc" }}>{children}</main>
+    </div>
+  );
+}
