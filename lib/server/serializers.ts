@@ -191,6 +191,175 @@ export function systemSettingOut(s: SystemSettingRow) {
   };
 }
 
+export interface SiteRow {
+  id: string;
+  organization_id: string;
+  name: string;
+  code: string;
+  status: string;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function siteOut(s: SiteRow) {
+  return {
+    id: s.id,
+    organization_id: s.organization_id,
+    name: s.name,
+    code: s.code,
+    status: s.status,
+    created_at: s.created_at,
+    updated_at: s.updated_at,
+  };
+}
+
+export interface AreaRow {
+  id: string;
+  site_id: string;
+  parent_id: string | null;
+  name: string;
+  code: string;
+  path: string | null;
+  status: string;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function areaOut(a: AreaRow) {
+  return {
+    id: a.id,
+    site_id: a.site_id,
+    parent_id: a.parent_id,
+    name: a.name,
+    code: a.code,
+    path: a.path,
+    status: a.status,
+    created_at: a.created_at,
+    updated_at: a.updated_at,
+  };
+}
+
+export interface FuelTypeRow {
+  id: string;
+  organization_id: string | null;
+  code: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  created_at: string | Date;
+}
+
+export function fuelTypeOut(f: FuelTypeRow) {
+  return {
+    id: f.id,
+    organization_id: f.organization_id,
+    code: f.code,
+    name: f.name,
+    description: f.description,
+    is_active: f.is_active,
+    created_at: f.created_at,
+  };
+}
+
+export interface FuelPropertyRow {
+  id: string;
+  fuel_type_id: string;
+  organization_id: string | null;
+  property_type: string;
+  value: string | number;
+  unit: string;
+  source: string;
+  source_reference: string | null;
+  effective_date: string | Date;
+  expiry_date: string | Date | null;
+  is_active: boolean;
+  is_demo: boolean;
+}
+
+export function fuelPropertyOut(p: FuelPropertyRow) {
+  return {
+    id: p.id,
+    fuel_type_id: p.fuel_type_id,
+    organization_id: p.organization_id,
+    property_type: p.property_type,
+    value: typeof p.value === "string" ? parseFloat(p.value) : p.value,
+    unit: p.unit,
+    source: p.source,
+    source_reference: p.source_reference,
+    effective_date: toDateStr(p.effective_date),
+    expiry_date: p.expiry_date ? toDateStr(p.expiry_date) : null,
+    is_active: p.is_active,
+    is_demo: p.is_demo,
+  };
+}
+
+export interface SparePartRow {
+  id: string;
+  organization_id: string;
+  part_number: string;
+  name: string;
+  category: string | null;
+  machine_type_id: string | null;
+  unit: string;
+  min_stock: string | number;
+  max_stock: string | number | null;
+  current_stock: string | number;
+  reorder_point: string | number;
+  unit_cost: string | number | null;
+  currency: string;
+  is_active: boolean;
+}
+
+export function sparePartOut(s: SparePartRow) {
+  const num = (v: string | number | null) => (v === null ? null : typeof v === "string" ? parseFloat(v) : v);
+  return {
+    id: s.id,
+    organization_id: s.organization_id,
+    part_number: s.part_number,
+    name: s.name,
+    category: s.category,
+    machine_type_id: s.machine_type_id,
+    unit: s.unit,
+    min_stock: num(s.min_stock),
+    max_stock: num(s.max_stock),
+    current_stock: num(s.current_stock),
+    reorder_point: num(s.reorder_point),
+    unit_cost: num(s.unit_cost),
+    currency: s.currency,
+    is_active: s.is_active,
+  };
+}
+
+export interface TechnicianRow {
+  id: string;
+  organization_id: string;
+  code: string;
+  name: string;
+  team: string | null;
+  department: string | null;
+  skill_category: string | null;
+  skill_level: string;
+  certification: string | null;
+  certification_expiry: string | Date | null;
+  is_active: boolean;
+}
+
+export function technicianOut(t: TechnicianRow) {
+  return {
+    id: t.id,
+    organization_id: t.organization_id,
+    code: t.code,
+    name: t.name,
+    team: t.team,
+    department: t.department,
+    skill_category: t.skill_category,
+    skill_level: t.skill_level,
+    certification: t.certification,
+    certification_expiry: t.certification_expiry ? toDateStr(t.certification_expiry) : null,
+    is_active: t.is_active,
+  };
+}
+
 export function calcResultOut(r: CalcResultRow) {
   return {
     id: r.id,

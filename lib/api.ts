@@ -131,6 +131,34 @@ export const api = {
     request<any>("/security/api-keys", { method: "POST", body: JSON.stringify(data) }),
   revokeApiKey: (id: string) => request<any>(`/security/api-keys/${id}/revoke`, { method: "POST" }),
   rotateApiKey: (id: string) => request<any>(`/security/api-keys/${id}/rotate`, { method: "POST" }),
+  // Sites
+  listSites: () => request<any[]>("/sites"),
+  createSite: (data: { name: string; code: string }) => request<any>("/sites", { method: "POST", body: JSON.stringify(data) }),
+  updateSite: (id: string, data: { name?: string; status?: string }) => request<any>(`/sites/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteSite: (id: string) => request<void>(`/sites/${id}`, { method: "DELETE" }),
+  // Areas
+  listAreas: () => request<any[]>("/areas"),
+  createArea: (data: { site_id: string; parent_id?: string; name: string; code: string }) => request<any>("/areas", { method: "POST", body: JSON.stringify(data) }),
+  updateArea: (id: string, data: { name?: string; status?: string }) => request<any>(`/areas/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteArea: (id: string) => request<void>(`/areas/${id}`, { method: "DELETE" }),
+  // Fuel
+  listFuelTypes: () => request<any[]>("/fuel-types"),
+  createFuelType: (data: { code: string; name: string; description?: string }) => request<any>("/fuel-types", { method: "POST", body: JSON.stringify(data) }),
+  listFuelProperties: (fuelTypeId: string) => request<any[]>(`/fuel-types/${fuelTypeId}/properties`),
+  createFuelProperty: (fuelTypeId: string, data: { property_type: string; value: number; unit: string; source: string; effective_date: string }) =>
+    request<any>(`/fuel-types/${fuelTypeId}/properties`, { method: "POST", body: JSON.stringify(data) }),
+  // Spare parts
+  listSpareParts: () => request<any[]>("/spare-parts"),
+  createSparePart: (data: { part_number: string; name: string; category?: string; unit: string; min_stock?: number; current_stock?: number; reorder_point?: number }) =>
+    request<any>("/spare-parts", { method: "POST", body: JSON.stringify(data) }),
+  // Technicians
+  listTechnicians: () => request<any[]>("/technicians"),
+  createTechnician: (data: { code: string; name: string; team?: string; department?: string; skill_category?: string; skill_level?: string }) =>
+    request<any>("/technicians", { method: "POST", body: JSON.stringify(data) }),
+  // Work orders
+  getWorkOrder: (id: string) => request<any>(`/work-orders/${id}`),
+  createWorkOrder: (data: { machine_id: string; title: string; maintenance_type?: string; priority?: string; notes?: string }) =>
+    request<any>("/work-orders", { method: "POST", body: JSON.stringify(data) }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);

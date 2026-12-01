@@ -11,9 +11,30 @@ const NAV = [
   { href: "/emissions", label: "Emission Dashboard" },
   { href: "/alerts", label: "Alerts" },
   { href: "/maintenance", label: "Maintenance" },
+  { href: "/work-orders", label: "Work Orders" },
   { href: "/data-import", label: "Data Import" },
   { href: "/reports", label: "Reports" },
 ];
+
+function NavLink({ href, label, pathname }: { href: string; label: string; pathname: string | null }) {
+  return (
+    <Link
+      href={href}
+      style={{
+        display: "block",
+        padding: "10px 12px",
+        borderRadius: 6,
+        marginBottom: 4,
+        color: pathname?.startsWith(href) ? "#fff" : "#94a3b8",
+        background: pathname?.startsWith(href) ? "#1e293b" : "transparent",
+        textDecoration: "none",
+        fontSize: 14,
+      }}
+    >
+      {label}
+    </Link>
+  );
+}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -46,6 +67,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/organizations", label: "Organizations", show: hasPerm("organization.read") },
     { href: "/settings", label: "Settings & API", show: hasPerm("settings.read") || hasPerm("security.api.manage") },
   ].filter((n) => n.show);
+  const visibleRefNav = [
+    { href: "/sites", label: "Sites", show: hasPerm("site.read") },
+    { href: "/areas", label: "Areas", show: hasPerm("area.read") },
+    { href: "/fuel", label: "Fuel Catalogue", show: hasPerm("fuel.read") },
+    { href: "/spare-parts", label: "Spare Parts", show: hasPerm("maintenance.read") },
+    { href: "/technicians", label: "Technicians", show: hasPerm("maintenance.read") },
+  ].filter((n) => n.show);
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
@@ -53,43 +81,21 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 24 }}>MPMP</div>
         <nav>
           {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              style={{
-                display: "block",
-                padding: "10px 12px",
-                borderRadius: 6,
-                marginBottom: 4,
-                color: pathname?.startsWith(n.href) ? "#fff" : "#94a3b8",
-                background: pathname?.startsWith(n.href) ? "#1e293b" : "transparent",
-                textDecoration: "none",
-                fontSize: 14,
-              }}
-            >
-              {n.label}
-            </Link>
+            <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
           ))}
+          {visibleRefNav.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Reference Data</div>
+              {visibleRefNav.map((n) => (
+                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
+              ))}
+            </div>
+          )}
           {visibleAdminNav.length > 0 && (
             <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
               <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Administration</div>
               {visibleAdminNav.map((n) => (
-                <Link
-                  key={n.href}
-                  href={n.href}
-                  style={{
-                    display: "block",
-                    padding: "10px 12px",
-                    borderRadius: 6,
-                    marginBottom: 4,
-                    color: pathname?.startsWith(n.href) ? "#fff" : "#94a3b8",
-                    background: pathname?.startsWith(n.href) ? "#1e293b" : "transparent",
-                    textDecoration: "none",
-                    fontSize: 14,
-                  }}
-                >
-                  {n.label}
-                </Link>
+                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
               ))}
             </div>
           )}
