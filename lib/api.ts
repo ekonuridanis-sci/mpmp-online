@@ -196,6 +196,30 @@ export const api = {
   createManualOverride: (data: { machine_id: string; parameter_id: string; original_value?: number; override_value: number; reason: string; expires_at?: string }) =>
     request<any>("/manual-overrides", { method: "POST", body: JSON.stringify(data) }),
   revokeManualOverride: (id: string) => request<any>(`/manual-overrides/${id}/revoke`, { method: "POST" }),
+  // Assets (basic EAM)
+  listAssets: (parentAssetId?: string) => request<any[]>(`/assets${parentAssetId ? `?parent_asset_id=${parentAssetId}` : ""}`),
+  getAsset: (id: string) => request<any>(`/assets/${id}`),
+  createAsset: (data: {
+    asset_code: string; asset_name: string; asset_type: string; organization_id?: string; site_id?: string;
+    area_id?: string; parent_asset_id?: string; machine_id?: string; asset_category?: string; manufacturer?: string;
+    model?: string; serial_number?: string; year_manufactured?: number; installation_date?: string;
+    commissioning_date?: string; location?: string; status?: string; criticality?: string; description?: string;
+  }) => request<any>("/assets", { method: "POST", body: JSON.stringify(data) }),
+  updateAsset: (id: string, data: { asset_name?: string; status?: string; criticality?: string; description?: string }) =>
+    request<any>(`/assets/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteAsset: (id: string) => request<void>(`/assets/${id}`, { method: "DELETE" }),
+  listAssetSpecifications: (assetId: string) => request<any[]>(`/assets/${assetId}/specifications`),
+  createAssetSpecification: (assetId: string, data: { specification_code: string; specification_name: string; value: string; unit?: string; source?: string; effective_date: string }) =>
+    request<any>(`/assets/${assetId}/specifications`, { method: "POST", body: JSON.stringify(data) }),
+  listAssetDocuments: (assetId: string) => request<any[]>(`/assets/${assetId}/documents`),
+  createAssetDocument: (assetId: string, data: { document_type: string; title: string; description?: string; reference_url?: string; effective_date?: string; expiry_date?: string }) =>
+    request<any>(`/assets/${assetId}/documents`, { method: "POST", body: JSON.stringify(data) }),
+  listAssetWarranties: (assetId: string) => request<any[]>(`/assets/${assetId}/warranties`),
+  createAssetWarranty: (assetId: string, data: { provider: string; warranty_type: string; start_date: string; end_date: string; coverage?: string; terms?: string }) =>
+    request<any>(`/assets/${assetId}/warranties`, { method: "POST", body: JSON.stringify(data) }),
+  listAssetCosts: (assetId: string) => request<any[]>(`/assets/${assetId}/costs`),
+  createAssetCost: (assetId: string, data: { cost_type: string; description?: string; amount: number; currency?: string; incurred_at: string }) =>
+    request<any>(`/assets/${assetId}/costs`, { method: "POST", body: JSON.stringify(data) }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);

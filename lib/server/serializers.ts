@@ -544,6 +544,187 @@ export function manualOverrideOut(o: ManualOverrideRow) {
   };
 }
 
+export interface AssetRow {
+  id: string;
+  organization_id: string;
+  site_id: string | null;
+  area_id: string | null;
+  parent_asset_id: string | null;
+  machine_id: string | null;
+  asset_code: string;
+  asset_name: string;
+  asset_type: string;
+  asset_category: string | null;
+  manufacturer: string | null;
+  model: string | null;
+  serial_number: string | null;
+  year_manufactured: number | null;
+  installation_date: string | Date | null;
+  commissioning_date: string | Date | null;
+  location: string | null;
+  status: string;
+  criticality: string | null;
+  description: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function assetOut(a: AssetRow) {
+  return {
+    id: a.id,
+    organization_id: a.organization_id,
+    site_id: a.site_id,
+    area_id: a.area_id,
+    parent_asset_id: a.parent_asset_id,
+    machine_id: a.machine_id,
+    asset_code: a.asset_code,
+    asset_name: a.asset_name,
+    asset_type: a.asset_type,
+    asset_category: a.asset_category,
+    manufacturer: a.manufacturer,
+    model: a.model,
+    serial_number: a.serial_number,
+    year_manufactured: a.year_manufactured,
+    installation_date: a.installation_date ? toDateStr(a.installation_date) : null,
+    commissioning_date: a.commissioning_date ? toDateStr(a.commissioning_date) : null,
+    location: a.location,
+    status: a.status,
+    criticality: a.criticality,
+    description: a.description,
+    is_demo: a.is_demo,
+    created_at: a.created_at,
+    updated_at: a.updated_at,
+  };
+}
+
+export interface AssetSpecificationRow {
+  id: string;
+  asset_id: string;
+  specification_code: string;
+  specification_name: string;
+  value: string;
+  unit: string | null;
+  source: string | null;
+  effective_date: string | Date;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetSpecificationOut(s: AssetSpecificationRow) {
+  return {
+    id: s.id,
+    asset_id: s.asset_id,
+    specification_code: s.specification_code,
+    specification_name: s.specification_name,
+    value: s.value,
+    unit: s.unit,
+    source: s.source,
+    effective_date: toDateStr(s.effective_date),
+    is_demo: s.is_demo,
+    created_at: s.created_at,
+  };
+}
+
+export interface AssetDocumentRow {
+  id: string;
+  asset_id: string;
+  document_type: string;
+  title: string;
+  description: string | null;
+  reference_url: string | null;
+  effective_date: string | Date | null;
+  expiry_date: string | Date | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetDocumentOut(d: AssetDocumentRow) {
+  return {
+    id: d.id,
+    asset_id: d.asset_id,
+    document_type: d.document_type,
+    title: d.title,
+    description: d.description,
+    reference_url: d.reference_url,
+    effective_date: d.effective_date ? toDateStr(d.effective_date) : null,
+    expiry_date: d.expiry_date ? toDateStr(d.expiry_date) : null,
+    is_demo: d.is_demo,
+    created_at: d.created_at,
+  };
+}
+
+export interface AssetWarrantyRow {
+  id: string;
+  asset_id: string;
+  provider: string;
+  warranty_type: string;
+  start_date: string | Date;
+  end_date: string | Date;
+  coverage: string | null;
+  terms: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+// Status is computed on read (ACTIVE/EXPIRING/EXPIRED/UNKNOWN) from
+// start_date/end_date, rather than written by a scheduled job -- see the
+// migration's deviation notes.
+export function assetWarrantyOut(w: AssetWarrantyRow) {
+  const today = new Date().toISOString().slice(0, 10);
+  const start = toDateStr(w.start_date);
+  const end = toDateStr(w.end_date);
+  let status = "UNKNOWN";
+  if (start && end) {
+    if (end < today) status = "EXPIRED";
+    else {
+      const daysLeft = (new Date(end).getTime() - new Date(today).getTime()) / 86400000;
+      if (daysLeft <= 30) status = "EXPIRING";
+      else if (start <= today) status = "ACTIVE";
+      else status = "UNKNOWN";
+    }
+  }
+  return {
+    id: w.id,
+    asset_id: w.asset_id,
+    provider: w.provider,
+    warranty_type: w.warranty_type,
+    start_date: start,
+    end_date: end,
+    coverage: w.coverage,
+    terms: w.terms,
+    status,
+    is_demo: w.is_demo,
+    created_at: w.created_at,
+  };
+}
+
+export interface AssetCostRow {
+  id: string;
+  asset_id: string;
+  cost_type: string;
+  description: string | null;
+  amount: string;
+  currency: string;
+  incurred_at: string | Date;
+  related_work_order_id: string | null;
+  is_demo: boolean;
+}
+
+export function assetCostOut(c: AssetCostRow) {
+  return {
+    id: c.id,
+    asset_id: c.asset_id,
+    cost_type: c.cost_type,
+    description: c.description,
+    amount: parseFloat(c.amount),
+    currency: c.currency,
+    incurred_at: c.incurred_at,
+    related_work_order_id: c.related_work_order_id,
+    is_demo: c.is_demo,
+  };
+}
+
 export function calcResultOut(r: CalcResultRow) {
   return {
     id: r.id,
