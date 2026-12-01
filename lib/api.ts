@@ -102,6 +102,35 @@ export const api = {
     const token = getToken();
     return token ? { Authorization: `Bearer ${token}` } : {};
   },
+  // Users
+  listUsers: () => request<any[]>("/users"),
+  createUser: (data: { email: string; full_name: string; password: string; organization_id?: string; role_names?: string[] }) =>
+    request<any>("/users", { method: "POST", body: JSON.stringify(data) }),
+  updateUser: (id: string, data: { full_name?: string; is_active?: boolean; organization_id?: string }) =>
+    request<any>(`/users/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteUser: (id: string) => request<void>(`/users/${id}`, { method: "DELETE" }),
+  assignRoles: (id: string, roleNames: string[]) =>
+    request<any>(`/users/${id}/roles`, { method: "POST", body: JSON.stringify({ role_names: roleNames }) }),
+  // Organizations
+  listOrganizations: () => request<any[]>("/organizations"),
+  createOrganization: (data: { name: string; code: string }) =>
+    request<any>("/organizations", { method: "POST", body: JSON.stringify(data) }),
+  updateOrganization: (id: string, data: { name?: string; status?: string }) =>
+    request<any>(`/organizations/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteOrganization: (id: string) => request<void>(`/organizations/${id}`, { method: "DELETE" }),
+  // Settings
+  listSettings: () => request<any[]>("/settings"),
+  updateSetting: (key: string, value: string) =>
+    request<any>(`/settings/${encodeURIComponent(key)}`, { method: "PATCH", body: JSON.stringify({ value }) }),
+  // API clients & keys
+  listApiClients: () => request<any[]>("/security/api-clients"),
+  createApiClient: (data: { name: string; description?: string; organization_id?: string }) =>
+    request<any>("/security/api-clients", { method: "POST", body: JSON.stringify(data) }),
+  listApiKeys: (clientId: string) => request<any[]>(`/security/api-clients/${clientId}/keys`),
+  createApiKey: (data: { api_client_id: string; scopes: string[]; expires_at?: string }) =>
+    request<any>("/security/api-keys", { method: "POST", body: JSON.stringify(data) }),
+  revokeApiKey: (id: string) => request<any>(`/security/api-keys/${id}/revoke`, { method: "POST" }),
+  rotateApiKey: (id: string) => request<any>(`/security/api-keys/${id}/rotate`, { method: "POST" }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);

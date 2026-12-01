@@ -38,6 +38,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   if (!checked) return <div style={{ padding: 40 }}>Loading...</div>;
 
+  const perms: string[] = user?.permissions ?? [];
+  const isSuperAdmin = !!user?.roles?.includes("SUPER_ADMIN");
+  const hasPerm = (code: string) => isSuperAdmin || perms.includes(code);
+  const visibleAdminNav = [
+    { href: "/users", label: "Users", show: hasPerm("user.read") },
+    { href: "/organizations", label: "Organizations", show: hasPerm("organization.read") },
+    { href: "/settings", label: "Settings & API", show: hasPerm("settings.read") || hasPerm("security.api.manage") },
+  ].filter((n) => n.show);
+
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
       <aside style={{ width: 240, background: "#0f172a", color: "#e2e8f0", padding: 20 }}>
@@ -61,6 +70,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               {n.label}
             </Link>
           ))}
+          {visibleAdminNav.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Administration</div>
+              {visibleAdminNav.map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  style={{
+                    display: "block",
+                    padding: "10px 12px",
+                    borderRadius: 6,
+                    marginBottom: 4,
+                    color: pathname?.startsWith(n.href) ? "#fff" : "#94a3b8",
+                    background: pathname?.startsWith(n.href) ? "#1e293b" : "transparent",
+                    textDecoration: "none",
+                    fontSize: 14,
+                  }}
+                >
+                  {n.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </nav>
         <div style={{ position: "absolute", bottom: 20, fontSize: 12, color: "#64748b" }}>
           {user && (

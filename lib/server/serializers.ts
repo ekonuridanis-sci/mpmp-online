@@ -126,6 +126,71 @@ export interface CalcResultRow {
   trace: unknown;
 }
 
+export interface UserRow {
+  id: string;
+  organization_id: string | null;
+  email: string;
+  full_name: string;
+  is_active: boolean;
+  last_login_at: string | Date | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function userOut(u: UserRow, roles: string[]) {
+  return {
+    id: u.id,
+    organization_id: u.organization_id,
+    email: u.email,
+    full_name: u.full_name,
+    is_active: u.is_active,
+    roles,
+    last_login_at: u.last_login_at ? toDateStr(u.last_login_at as never) ?? u.last_login_at : null,
+    created_at: u.created_at,
+    updated_at: u.updated_at,
+  };
+}
+
+export interface OrganizationRow {
+  id: string;
+  name: string;
+  code: string;
+  status: string;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function organizationOut(o: OrganizationRow) {
+  return {
+    id: o.id,
+    name: o.name,
+    code: o.code,
+    status: o.status,
+    created_at: o.created_at,
+    updated_at: o.updated_at,
+  };
+}
+
+export interface SystemSettingRow {
+  id: string;
+  organization_id: string | null;
+  key: string;
+  value: string;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function systemSettingOut(s: SystemSettingRow) {
+  return {
+    id: s.id,
+    organization_id: s.organization_id,
+    key: s.key,
+    value: s.value,
+    created_at: s.created_at,
+    updated_at: s.updated_at,
+  };
+}
+
 export function calcResultOut(r: CalcResultRow) {
   return {
     id: r.id,
