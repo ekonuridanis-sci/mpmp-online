@@ -43,12 +43,17 @@ export const POST = withErrorHandling(async (req) => {
     commissioning_date?: string;
     location?: string;
     status?: string;
-    criticality?: string;
     description?: string;
   };
   if (!body.asset_code || !body.asset_name || !body.asset_type) {
     return errorResponse(400, "INVALID_BODY", "asset_code, asset_name and asset_type are required");
   }
+  // criticality is intentionally NOT accepted here -- it can only ever be
+  // set by POSTing an asset_criticality_assessments row (see
+  // /assets/[id]/criticality), matching the original's "criticality
+  // starts null, only an explicit assessment ever sets it" discipline
+  // (migration header deviation #5). A new asset is always created with
+  // criticality = null.
 
   const isSuperAdmin = actor.roles.includes("SUPER_ADMIN");
   const orgId = scopeOrgId(actor);
@@ -74,7 +79,7 @@ export const POST = withErrorHandling(async (req) => {
     ) VALUES (
       ${id}, ${organizationId}, ${body.site_id ?? null}, ${body.area_id ?? null}, ${body.parent_asset_id ?? null}, ${body.machine_id ?? null},
       ${body.asset_code}, ${body.asset_name}, ${body.asset_type}, ${body.asset_category ?? null}, ${body.manufacturer ?? null}, ${body.model ?? null}, ${body.serial_number ?? null},
-      ${body.year_manufactured ?? null}, ${body.installation_date ?? null}, ${body.commissioning_date ?? null}, ${body.location ?? null}, ${body.status ?? "UNKNOWN"}, ${body.criticality ?? null}, ${body.description ?? null},
+      ${body.year_manufactured ?? null}, ${body.installation_date ?? null}, ${body.commissioning_date ?? null}, ${body.location ?? null}, ${body.status ?? "UNKNOWN"}, NULL, ${body.description ?? null},
       false, ${now}, ${now}, ${actor.id}, ${actor.id}
     )
   `;

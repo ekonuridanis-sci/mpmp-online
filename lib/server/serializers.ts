@@ -669,21 +669,21 @@ export interface AssetWarrantyRow {
 
 // Status is computed on read (ACTIVE/EXPIRING/EXPIRED/UNKNOWN) from
 // start_date/end_date, rather than written by a scheduled job -- see the
-// migration's deviation notes.
-export function assetWarrantyOut(w: AssetWarrantyRow) {
+// migration's deviation notes. Shared with service_contracts (batch 10),
+// which needs the exact same ACTIVE/EXPIRING/EXPIRED/UNKNOWN discipline.
+export function dateRangeStatus(start: string | null, end: string | null): string {
   const today = new Date().toISOString().slice(0, 10);
+  if (!start || !end) return "UNKNOWN";
+  if (end < today) return "EXPIRED";
+  const daysLeft = (new Date(end).getTime() - new Date(today).getTime()) / 86400000;
+  if (daysLeft <= 30) return "EXPIRING";
+  if (start <= today) return "ACTIVE";
+  return "UNKNOWN";
+}
+
+export function assetWarrantyOut(w: AssetWarrantyRow) {
   const start = toDateStr(w.start_date);
   const end = toDateStr(w.end_date);
-  let status = "UNKNOWN";
-  if (start && end) {
-    if (end < today) status = "EXPIRED";
-    else {
-      const daysLeft = (new Date(end).getTime() - new Date(today).getTime()) / 86400000;
-      if (daysLeft <= 30) status = "EXPIRING";
-      else if (start <= today) status = "ACTIVE";
-      else status = "UNKNOWN";
-    }
-  }
   return {
     id: w.id,
     asset_id: w.asset_id,
@@ -693,7 +693,7 @@ export function assetWarrantyOut(w: AssetWarrantyRow) {
     end_date: end,
     coverage: w.coverage,
     terms: w.terms,
-    status,
+    status: dateRangeStatus(start, end),
     is_demo: w.is_demo,
     created_at: w.created_at,
   };
@@ -1461,5 +1461,194 @@ export function performanceBaselineOut(b: PerformanceBaselineRow) {
     sample_count: b.sample_count,
     is_demo: b.is_demo,
     created_at: b.created_at,
+  };
+}
+
+// --- Asset Management extensions (batch 10) ---
+
+export interface AssetRelationshipRow {
+  id: string;
+  asset_id: string;
+  related_asset_id: string;
+  relationship_type: string;
+  status: string;
+  notes: string | null;
+  effective_from: string | Date;
+  ended_at: string | Date | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetRelationshipOut(r: AssetRelationshipRow) {
+  return {
+    id: r.id,
+    asset_id: r.asset_id,
+    related_asset_id: r.related_asset_id,
+    relationship_type: r.relationship_type,
+    status: r.status,
+    notes: r.notes,
+    effective_from: toDateStr(r.effective_from),
+    ended_at: r.ended_at,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+  };
+}
+
+export interface AssetCriticalityAssessmentRow {
+  id: string;
+  asset_id: string;
+  criticality_level: string;
+  score: string | null;
+  criteria: string;
+  assessed_by: string | null;
+  assessed_at: string | Date;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetCriticalityAssessmentOut(c: AssetCriticalityAssessmentRow) {
+  return {
+    id: c.id,
+    asset_id: c.asset_id,
+    criticality_level: c.criticality_level,
+    score: c.score !== null ? Number(c.score) : null,
+    criteria: c.criteria,
+    assessed_by: c.assessed_by,
+    assessed_at: c.assessed_at,
+    is_demo: c.is_demo,
+    created_at: c.created_at,
+  };
+}
+
+export interface AssetIdentifierRow {
+  id: string;
+  asset_id: string;
+  identifier_type: string;
+  value: string;
+  is_primary: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetIdentifierOut(i: AssetIdentifierRow) {
+  return {
+    id: i.id,
+    asset_id: i.asset_id,
+    identifier_type: i.identifier_type,
+    value: i.value,
+    is_primary: i.is_primary,
+    is_demo: i.is_demo,
+    created_at: i.created_at,
+  };
+}
+
+export interface ServiceContractRow {
+  id: string;
+  asset_id: string;
+  provider: string;
+  contract_type: string;
+  start_date: string | Date;
+  end_date: string | Date;
+  coverage: string | null;
+  cost: string | null;
+  currency: string;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function serviceContractOut(s: ServiceContractRow) {
+  const start = toDateStr(s.start_date);
+  const end = toDateStr(s.end_date);
+  return {
+    id: s.id,
+    asset_id: s.asset_id,
+    provider: s.provider,
+    contract_type: s.contract_type,
+    start_date: start,
+    end_date: end,
+    coverage: s.coverage,
+    cost: s.cost !== null ? Number(s.cost) : null,
+    currency: s.currency,
+    status: dateRangeStatus(start, end),
+    is_demo: s.is_demo,
+    created_at: s.created_at,
+  };
+}
+
+export interface CalibrationRecordRow {
+  id: string;
+  asset_id: string;
+  calibrated_by: string | null;
+  calibration_date: string | Date;
+  next_due_date: string | Date | null;
+  result_status: string;
+  standard_used: string | null;
+  certificate_reference: string | null;
+  notes: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function calibrationRecordOut(c: CalibrationRecordRow) {
+  return {
+    id: c.id,
+    asset_id: c.asset_id,
+    calibrated_by: c.calibrated_by,
+    calibration_date: toDateStr(c.calibration_date),
+    next_due_date: c.next_due_date ? toDateStr(c.next_due_date) : null,
+    result_status: c.result_status,
+    standard_used: c.standard_used,
+    certificate_reference: c.certificate_reference,
+    notes: c.notes,
+    is_demo: c.is_demo,
+    created_at: c.created_at,
+  };
+}
+
+export interface AssetSparePartRow {
+  id: string;
+  asset_id: string;
+  spare_part_id: string;
+  quantity_required: string;
+  notes: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetSparePartOut(s: AssetSparePartRow) {
+  return {
+    id: s.id,
+    asset_id: s.asset_id,
+    spare_part_id: s.spare_part_id,
+    quantity_required: Number(s.quantity_required),
+    notes: s.notes,
+    is_demo: s.is_demo,
+    created_at: s.created_at,
+  };
+}
+
+export interface AssetLifecycleEventRow {
+  id: string;
+  asset_id: string;
+  event_type: string;
+  event_date: string | Date;
+  description: string | null;
+  performed_by: string | null;
+  related_work_order_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function assetLifecycleEventOut(e: AssetLifecycleEventRow) {
+  return {
+    id: e.id,
+    asset_id: e.asset_id,
+    event_type: e.event_type,
+    event_date: toDateStr(e.event_date),
+    description: e.description,
+    performed_by: e.performed_by,
+    related_work_order_id: e.related_work_order_id,
+    is_demo: e.is_demo,
+    created_at: e.created_at,
   };
 }

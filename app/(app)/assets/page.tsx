@@ -5,7 +5,6 @@ import { api } from "@/lib/api";
 
 const ASSET_TYPES = ["SYSTEM", "EQUIPMENT", "COMPONENT", "INSTRUMENT", "SENSOR", "FACILITY", "OTHER"];
 const ASSET_STATUSES = ["PLANNED", "PROCUREMENT", "INSTALLED", "COMMISSIONED", "OPERATING", "STANDBY", "MAINTENANCE", "DECOMMISSIONED", "RETIRED", "DISPOSED", "UNKNOWN"];
-const CRITICALITY_LEVELS = ["LOW", "MEDIUM", "HIGH", "CRITICAL"];
 
 export default function AssetsPage() {
   const [assets, setAssets] = useState<any[]>([]);
@@ -18,7 +17,6 @@ export default function AssetsPage() {
   const [manufacturer, setManufacturer] = useState("");
   const [model, setModel] = useState("");
   const [status, setStatus] = useState("OPERATING");
-  const [criticality, setCriticality] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   function load() {
@@ -48,7 +46,7 @@ export default function AssetsPage() {
         asset_code: assetCode, asset_name: assetName, asset_type: assetType,
         parent_asset_id: parentAssetId || undefined, machine_id: machineId || undefined,
         manufacturer: manufacturer || undefined, model: model || undefined,
-        status, criticality: criticality || undefined,
+        status,
       });
       setAssetCode(""); setAssetName(""); setManufacturer(""); setModel("");
       load();
@@ -62,9 +60,10 @@ export default function AssetsPage() {
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Assets</h1>
       <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
         Basic asset register: code, hierarchy, and an optional link to a monitored machine. Specifications,
-        documents, warranties and costs live on each asset&apos;s detail page. This is a trimmed-down port of the
-        original&apos;s much larger asset-management subsystem (criticality scoring, BOM, calibration, bulk import
-        are not included here).
+        documents, warranties, costs, relationships, criticality, identifiers, service contracts, calibration,
+        spare parts, lifecycle events and decommissioning all live on each asset&apos;s detail page. Criticality is
+        never set here directly -- open an asset and record a criticality assessment instead. Bulk CSV import and
+        QR/barcode image generation are not included in this port.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 24 }}>
         <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
@@ -104,23 +103,11 @@ export default function AssetsPage() {
                 style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
             </div>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
-            <div style={{ flex: 1 }}>
-              <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value)}
-                style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
-                {ASSET_STATUSES.map((s) => (<option key={s} value={s}>{s}</option>))}
-              </select>
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Criticality</label>
-              <select value={criticality} onChange={(e) => setCriticality(e.target.value)}
-                style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
-                <option value="">-- unset --</option>
-                {CRITICALITY_LEVELS.map((c) => (<option key={c} value={c}>{c}</option>))}
-              </select>
-            </div>
-          </div>
+          <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Status</label>
+          <select value={status} onChange={(e) => setStatus(e.target.value)}
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            {ASSET_STATUSES.map((s) => (<option key={s} value={s}>{s}</option>))}
+          </select>
           <button onClick={createAsset} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Create asset
           </button>

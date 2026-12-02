@@ -25,9 +25,11 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
     serial_number?: string;
     location?: string;
     status?: string;
-    criticality?: string;
     description?: string;
   };
+  // criticality is intentionally NOT accepted here -- see the POST
+  // handler in ../route.ts for the full rationale (deviation #5). It is
+  // left out of this UPDATE entirely so it is never touched by a PATCH.
   const now = nowIso();
   await db.sql`
     UPDATE assets SET
@@ -38,7 +40,6 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
       serial_number = COALESCE(${body.serial_number ?? null}, serial_number),
       location = COALESCE(${body.location ?? null}, location),
       status = COALESCE(${body.status ?? null}, status),
-      criticality = COALESCE(${body.criticality ?? null}, criticality),
       description = COALESCE(${body.description ?? null}, description),
       updated_at = ${now},
       updated_by = ${actor.id}

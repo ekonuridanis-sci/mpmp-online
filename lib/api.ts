@@ -203,9 +203,11 @@ export const api = {
     asset_code: string; asset_name: string; asset_type: string; organization_id?: string; site_id?: string;
     area_id?: string; parent_asset_id?: string; machine_id?: string; asset_category?: string; manufacturer?: string;
     model?: string; serial_number?: string; year_manufactured?: number; installation_date?: string;
-    commissioning_date?: string; location?: string; status?: string; criticality?: string; description?: string;
+    commissioning_date?: string; location?: string; status?: string; description?: string;
+    // criticality is intentionally not accepted here -- see
+    // /assets/[id]/criticality (recordAssetCriticality) instead.
   }) => request<any>("/assets", { method: "POST", body: JSON.stringify(data) }),
-  updateAsset: (id: string, data: { asset_name?: string; status?: string; criticality?: string; description?: string }) =>
+  updateAsset: (id: string, data: { asset_name?: string; status?: string; description?: string }) =>
     request<any>(`/assets/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   deleteAsset: (id: string) => request<void>(`/assets/${id}`, { method: "DELETE" }),
   listAssetSpecifications: (assetId: string) => request<any[]>(`/assets/${assetId}/specifications`),
@@ -220,6 +222,53 @@ export const api = {
   listAssetCosts: (assetId: string) => request<any[]>(`/assets/${assetId}/costs`),
   createAssetCost: (assetId: string, data: { cost_type: string; description?: string; amount: number; currency?: string; incurred_at: string }) =>
     request<any>(`/assets/${assetId}/costs`, { method: "POST", body: JSON.stringify(data) }),
+
+  // Assets (EAM extensions -- batch 10)
+  listAssetRelationships: (assetId: string) => request<any[]>(`/assets/${assetId}/relationships`),
+  createAssetRelationship: (assetId: string, data: { related_asset_id: string; relationship_type: string; notes?: string; effective_from?: string }) =>
+    request<any>(`/assets/${assetId}/relationships`, { method: "POST", body: JSON.stringify(data) }),
+  endAssetRelationship: (relationshipId: string) =>
+    request<any>(`/asset-relationships/${relationshipId}/end`, { method: "POST" }),
+  getAssetDependencyGraph: (assetId: string, maxDepth?: number) =>
+    request<any>(`/assets/${assetId}/dependency-graph${maxDepth ? `?max_depth=${maxDepth}` : ""}`),
+  getAssetBillOfMaterials: (assetId: string, maxDepth?: number) =>
+    request<any>(`/assets/${assetId}/bill-of-materials${maxDepth ? `?max_depth=${maxDepth}` : ""}`),
+
+  listAssetCriticalityHistory: (assetId: string) => request<any[]>(`/assets/${assetId}/criticality`),
+  recordAssetCriticality: (assetId: string, data: { criticality_level: string; score?: number; criteria: string }) =>
+    request<any>(`/assets/${assetId}/criticality`, { method: "POST", body: JSON.stringify(data) }),
+
+  listAssetIdentifiers: (assetId: string) => request<any[]>(`/assets/${assetId}/identifiers`),
+  createAssetIdentifier: (assetId: string, data: { identifier_type: string; value: string; is_primary?: boolean }) =>
+    request<any>(`/assets/${assetId}/identifiers`, { method: "POST", body: JSON.stringify(data) }),
+
+  listAssetServiceContracts: (assetId: string) => request<any[]>(`/assets/${assetId}/service-contracts`),
+  createAssetServiceContract: (assetId: string, data: { provider: string; contract_type: string; start_date: string; end_date: string; coverage?: string; cost?: number; currency?: string }) =>
+    request<any>(`/assets/${assetId}/service-contracts`, { method: "POST", body: JSON.stringify(data) }),
+
+  listAssetCalibrationRecords: (assetId: string) => request<any[]>(`/assets/${assetId}/calibration-records`),
+  createAssetCalibrationRecord: (assetId: string, data: { calibrated_by?: string; calibration_date: string; next_due_date?: string; result_status: string; standard_used?: string; certificate_reference?: string; notes?: string }) =>
+    request<any>(`/assets/${assetId}/calibration-records`, { method: "POST", body: JSON.stringify(data) }),
+
+  listAssetSpareParts: (assetId: string) => request<any[]>(`/assets/${assetId}/spare-parts`),
+  linkAssetSparePart: (assetId: string, data: { spare_part_id: string; quantity_required?: number; notes?: string }) =>
+    request<any>(`/assets/${assetId}/spare-parts`, { method: "POST", body: JSON.stringify(data) }),
+
+  listAssetLifecycleEvents: (assetId: string) => request<any[]>(`/assets/${assetId}/lifecycle-events`),
+  createAssetLifecycleEvent: (assetId: string, data: { event_type: string; event_date: string; description?: string; performed_by?: string; related_work_order_id?: string }) =>
+    request<any>(`/assets/${assetId}/lifecycle-events`, { method: "POST", body: JSON.stringify(data) }),
+
+  getAssetHealthProfile: (assetId: string) => request<any>(`/assets/${assetId}/health-profile`),
+  getAssetRiskFoundation: (assetId: string) => request<any>(`/assets/${assetId}/risk-foundation`),
+  getAssetMaintenanceHistory: (assetId: string) => request<any>(`/assets/${assetId}/maintenance`),
+  getAssetFailureHistory: (assetId: string) => request<any>(`/assets/${assetId}/failure`),
+  getAssetConditionHistory: (assetId: string) => request<any>(`/assets/${assetId}/condition`),
+
+  replaceAsset: (assetId: string, data: { new_asset_id: string; notes?: string }) =>
+    request<any>(`/assets/${assetId}/replace`, { method: "POST", body: JSON.stringify(data) }),
+  checkAssetDecommission: (assetId: string) => request<any>(`/assets/${assetId}/decommission-check`),
+  decommissionAsset: (assetId: string, data?: { override?: boolean; reason?: string }) =>
+    request<any>(`/assets/${assetId}/decommission`, { method: "POST", body: JSON.stringify(data ?? {}) }),
   listAuditLogs: (limit?: number) => request<any[]>(`/audit-logs${limit ? `?limit=${limit}` : ""}`),
   listDataSources: () => request<any[]>("/data-sources"),
   createDataSource: (data: {
