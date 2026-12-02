@@ -106,6 +106,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/targets", label: "Targets", show: hasPerm("machine.read") },
     { href: "/baselines", label: "Baselines", show: hasPerm("machine.read") },
   ].filter((n) => n.show);
+  const visibleHistorianNav = [
+    { href: "/historian", label: "Historian", show: hasPerm("historian.view") },
+    { href: "/data-quality", label: "Data Quality", show: hasPerm("historian.view") },
+  ].filter((n) => n.show);
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
@@ -151,6 +155,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
               <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Targets &amp; KPI</div>
               {visibleTargetsNav.map((n) => (
+                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
+              ))}
+            </div>
+          )}
+          {visibleHistorianNav.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Historian &amp; Data Quality</div>
+              {visibleHistorianNav.map((n) => (
                 <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
               ))}
             </div>

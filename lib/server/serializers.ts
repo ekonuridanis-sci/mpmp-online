@@ -1652,3 +1652,129 @@ export function assetLifecycleEventOut(e: AssetLifecycleEventRow) {
     created_at: e.created_at,
   };
 }
+
+// --- Historian & Data Quality (batch 11) ---
+
+export interface HistorianMeasurementRow {
+  id: string;
+  organization_id: string;
+  machine_id: string;
+  parameter_definition_id: string;
+  data_tag_id: string | null;
+  source_type: string;
+  source_measurement_id: string | null;
+  recorded_at: string | Date;
+  raw_value: string | number | null;
+  raw_unit_id: string | null;
+  quality_status: string;
+  validation_checks: unknown;
+  checked_at: string | Date | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function historianMeasurementOut(h: HistorianMeasurementRow) {
+  return {
+    id: h.id,
+    organization_id: h.organization_id,
+    machine_id: h.machine_id,
+    parameter_definition_id: h.parameter_definition_id,
+    data_tag_id: h.data_tag_id,
+    source_type: h.source_type,
+    source_measurement_id: h.source_measurement_id,
+    recorded_at: h.recorded_at,
+    raw_value: h.raw_value === null ? null : Number(h.raw_value),
+    raw_unit_id: h.raw_unit_id,
+    quality_status: h.quality_status,
+    validation_checks: h.validation_checks,
+    checked_at: h.checked_at,
+    is_demo: h.is_demo,
+    created_at: h.created_at,
+  };
+}
+
+export interface DataQualityRuleRow {
+  id: string;
+  organization_id: string | null;
+  machine_type_id: string | null;
+  parameter_definition_id: string | null;
+  check_type: string;
+  threshold_value: string | number | null;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function dataQualityRuleOut(r: DataQualityRuleRow) {
+  return {
+    id: r.id,
+    organization_id: r.organization_id,
+    machine_type_id: r.machine_type_id,
+    parameter_definition_id: r.parameter_definition_id,
+    check_type: r.check_type,
+    threshold_value: r.threshold_value === null ? null : Number(r.threshold_value),
+    is_active: r.is_active,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  };
+}
+
+export interface DataQualityScoreRow {
+  id: string;
+  machine_id: string;
+  period_start: string | Date;
+  period_end: string | Date;
+  overall_score: string | number | null;
+  dimension_scores: unknown;
+  status: string;
+  is_latest: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function dataQualityScoreOut(s: DataQualityScoreRow) {
+  return {
+    id: s.id,
+    machine_id: s.machine_id,
+    period_start: s.period_start,
+    period_end: s.period_end,
+    overall_score: s.overall_score === null ? null : Number(s.overall_score),
+    dimension_scores: s.dimension_scores,
+    status: s.status,
+    is_latest: s.is_latest,
+    is_demo: s.is_demo,
+    created_at: s.created_at,
+  };
+}
+
+export interface HistorianAggregateRow {
+  id: string;
+  machine_id: string;
+  parameter_definition_id: string;
+  bucket_start: string | Date;
+  bucket_size: string;
+  method: string;
+  value: string | number;
+  sample_count: number;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function historianAggregateOut(a: HistorianAggregateRow) {
+  return {
+    id: a.id,
+    machine_id: a.machine_id,
+    parameter_definition_id: a.parameter_definition_id,
+    bucket_start: a.bucket_start,
+    bucket_size: a.bucket_size,
+    method: a.method,
+    value: Number(a.value),
+    sample_count: a.sample_count,
+    is_demo: a.is_demo,
+    created_at: a.created_at,
+  };
+}

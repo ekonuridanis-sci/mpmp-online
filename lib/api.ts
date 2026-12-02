@@ -452,4 +452,36 @@ export const api = {
     if (!res.ok) throw new Error(body?.error?.message || res.statusText);
     return body;
   },
+
+  // Historian & Data Quality (batch 11)
+  listHistorianMeasurements: (params: { machine_id?: string; parameter_definition_id?: string; quality_status?: string; from?: string; to?: string; limit?: number } = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== "") q.set(k, String(v)); });
+    const qs = q.toString();
+    return request<any[]>(`/historian/measurements${qs ? `?${qs}` : ""}`);
+  },
+  createHistorianMeasurement: (data: { machine_id: string; parameter_definition_id: string; data_tag_id?: string; recorded_at: string; raw_value?: number; raw_unit_id?: string }) =>
+    request<any>("/historian/measurements", { method: "POST", body: JSON.stringify(data) }),
+  syncHistorianMeasurements: (machine_id?: string) =>
+    request<{ synced: number }>("/historian/sync", { method: "POST", body: JSON.stringify(machine_id ? { machine_id } : {}) }),
+
+  listDataQualityRules: () => request<any[]>("/data-quality/rules"),
+  createDataQualityRule: (data: { organization_id?: string; machine_type_id?: string; parameter_definition_id?: string; check_type: string; threshold_value?: number; is_active?: boolean }) =>
+    request<any>("/data-quality/rules", { method: "POST", body: JSON.stringify(data) }),
+  updateDataQualityRule: (id: string, data: { threshold_value?: number; is_active?: boolean }) =>
+    request<any>(`/data-quality/rules/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  runDataQualityChecks: (data: { machine_id?: string; parameter_definition_id?: string; limit?: number } = {}) =>
+    request<{ checked: number; valid: number; warning: number; invalid: number }>("/data-quality/run-checks", { method: "POST", body: JSON.stringify(data) }),
+
+  listDataQualityScores: (machine_id: string) => request<any[]>(`/data-quality/scores?machine_id=${machine_id}`),
+  computeDataQualityScore: (data: { machine_id: string; period_start: string; period_end: string }) =>
+    request<any>("/data-quality/scores/compute", { method: "POST", body: JSON.stringify(data) }),
+
+  listHistorianAggregates: (params: { machine_id: string; parameter_definition_id?: string; bucket_size?: string; method?: string }) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== "") q.set(k, String(v)); });
+    return request<any[]>(`/historian/aggregates?${q.toString()}`);
+  },
+  computeHistorianAggregates: (data: { machine_id: string; parameter_definition_id: string; bucket_size: string; method: string; from: string; to: string }) =>
+    request<{ buckets_computed: number }>("/historian/aggregates/compute", { method: "POST", body: JSON.stringify(data) }),
 };
