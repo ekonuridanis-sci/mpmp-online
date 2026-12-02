@@ -46,8 +46,14 @@ export const POST = withErrorHandling(async (req, { params }) => {
       VALUES (${id}, ${asset.id}, ${body.identifier_type}, ${body.value}, ${!!body.is_primary}, false, ${now}, ${actor.id})
     `;
   } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    if (message.includes("uq_asset_identifiers_value")) {
+    // The @netlify/database driver (waddler) wraps the real Postgres error
+    // in a WaddlerQueryError whose own .message is just "Failed query: ...
+    // params: ..." -- the actual pg error (with the constraint name and
+    // code 23505) is nested in .cause. Checking both levels so a real
+    // uniqueness violation surfaces as a clean 409 instead of a bare 500.
+    const cause = err instanceof Error ? (err.cause as { message?: string; code?: string } | undefined) : undefined;
+    const message = [err instanceof Error ? err.message : String(err), cause?.message ?? ""].join(" ");
+    if (message.includes("uq_asset_identifiers_value") || cause?.code === "23505") {
       return errorResponse(409, "CONFLICT", `This ${body.identifier_type} value is already assigned to another asset`);
     }
     throw err;
