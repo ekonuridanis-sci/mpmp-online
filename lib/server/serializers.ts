@@ -1060,3 +1060,114 @@ export function alertSuppressionOut(s: AlertSuppressionRow) {
     is_demo: s.is_demo,
   };
 }
+
+export interface ReportDefinitionRow {
+  id: string;
+  report_code: string;
+  report_name: string;
+  description: string | null;
+  report_type: string;
+  scope_type: string;
+  default_period: string;
+  default_format: string;
+  is_enabled: boolean;
+  organization_id: string | null;
+  is_demo: boolean;
+}
+
+export function reportDefinitionOut(r: ReportDefinitionRow) {
+  return {
+    id: r.id,
+    report_code: r.report_code,
+    report_name: r.report_name,
+    description: r.description,
+    report_type: r.report_type,
+    scope_type: r.scope_type,
+    default_period: r.default_period,
+    default_format: r.default_format,
+    is_enabled: r.is_enabled,
+    organization_id: r.organization_id,
+    is_demo: r.is_demo,
+  };
+}
+
+export interface ReportArchiveRow {
+  id: string;
+  report_definition_id: string | null;
+  report_type: string;
+  scope_type: string;
+  organization_id: string | null;
+  machine_id: string | null;
+  period_preset: string;
+  period_start: string | Date;
+  period_end: string | Date;
+  content: unknown;
+  status: string;
+  error_message: string | null;
+  report_version: number;
+  superseded_by_id: string | null;
+  regenerated_from_id: string | null;
+  is_demo: boolean;
+  generated_at: string | Date;
+  generated_by: string | null;
+}
+
+/** `includeContent` is false for list views (the dataset can be large) and true for the single-archive detail GET. */
+export function reportArchiveOut(a: ReportArchiveRow, includeContent = true) {
+  return {
+    id: a.id,
+    report_definition_id: a.report_definition_id,
+    report_type: a.report_type,
+    scope_type: a.scope_type,
+    organization_id: a.organization_id,
+    machine_id: a.machine_id,
+    period_preset: a.period_preset,
+    period_start: toDateStr(a.period_start),
+    period_end: toDateStr(a.period_end),
+    content: includeContent ? a.content : undefined,
+    status: a.status,
+    error_message: a.error_message,
+    report_version: a.report_version,
+    superseded_by_id: a.superseded_by_id,
+    regenerated_from_id: a.regenerated_from_id,
+    is_demo: a.is_demo,
+    generated_at: a.generated_at,
+    generated_by: a.generated_by,
+  };
+}
+
+export interface ReportScheduleRow {
+  id: string;
+  report_definition_id: string;
+  name: string;
+  frequency: string;
+  period_preset: string;
+  format: string;
+  recipients: unknown;
+  scope_type: string;
+  machine_id: string | null;
+  organization_id: string | null;
+  status: string;
+  next_run: string | Date | null;
+  last_run: string | Date | null;
+  is_demo: boolean;
+}
+
+export function reportScheduleOut(s: ReportScheduleRow) {
+  return {
+    id: s.id,
+    report_definition_id: s.report_definition_id,
+    name: s.name,
+    frequency: s.frequency,
+    period_preset: s.period_preset,
+    format: s.format,
+    recipients: s.recipients,
+    scope_type: s.scope_type,
+    machine_id: s.machine_id,
+    organization_id: s.organization_id,
+    status: s.status,
+    next_run: s.next_run,
+    last_run: s.last_run,
+    is_demo: s.is_demo,
+  };
+}

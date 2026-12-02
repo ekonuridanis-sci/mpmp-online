@@ -280,6 +280,38 @@ export const api = {
     scope: string; machine_id?: string; organization_id?: string; reason: string; notes?: string; starts_at: string; ends_at?: string;
   }) => request<any>("/alert-suppressions", { method: "POST", body: JSON.stringify(data) }),
   endAlertSuppression: (id: string) => request<any>(`/alert-suppressions/${id}/end`, { method: "POST" }),
+  // Reporting Automation
+  listReportDefinitions: () => request<any[]>("/report-definitions"),
+  createReportDefinition: (data: {
+    report_code: string; report_name: string; description?: string; report_type: string; scope_type: string;
+    default_period: string; default_format?: string; organization_id?: string;
+  }) => request<any>("/report-definitions", { method: "POST", body: JSON.stringify(data) }),
+  updateReportDefinition: (id: string, data: { report_name?: string; description?: string; default_period?: string; default_format?: string; is_enabled?: boolean }) =>
+    request<any>(`/report-definitions/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteReportDefinition: (id: string) => request<void>(`/report-definitions/${id}`, { method: "DELETE" }),
+  listReportArchives: (params?: { report_type?: string; status?: string; latest_only?: boolean }) => {
+    const qs = new URLSearchParams();
+    if (params?.report_type) qs.set("report_type", params.report_type);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.latest_only === false) qs.set("latest_only", "false");
+    const q = qs.toString();
+    return request<any[]>(`/report-archives${q ? `?${q}` : ""}`);
+  },
+  getReportArchive: (id: string) => request<any>(`/report-archives/${id}`),
+  generateReport: (data: {
+    report_definition_id?: string; report_type?: string; scope_type?: string; machine_id?: string; organization_id?: string; period_preset?: string;
+  }) => request<any>("/report-archives", { method: "POST", body: JSON.stringify(data) }),
+  regenerateReport: (id: string) => request<any>(`/report-archives/${id}/regenerate`, { method: "POST" }),
+  downloadReportUrl: (id: string, format: "XLSX" | "CSV") => `${BASE}/report-archives/${id}/download?format=${format}`,
+  listReportSchedules: () => request<any[]>("/report-schedules"),
+  createReportSchedule: (data: {
+    report_definition_id: string; name: string; frequency: string; period_preset: string; format?: string;
+    recipients?: string[]; scope_type: string; machine_id?: string; organization_id?: string;
+  }) => request<any>("/report-schedules", { method: "POST", body: JSON.stringify(data) }),
+  updateReportSchedule: (id: string, data: { name?: string; frequency?: string; period_preset?: string; format?: string; recipients?: string[]; status?: string }) =>
+    request<any>(`/report-schedules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteReportSchedule: (id: string) => request<void>(`/report-schedules/${id}`, { method: "DELETE" }),
+  runReportScheduleNow: (id: string) => request<any>(`/report-schedules/${id}/run-now`, { method: "POST" }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);
