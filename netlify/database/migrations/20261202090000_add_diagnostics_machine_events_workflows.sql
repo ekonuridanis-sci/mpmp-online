@@ -55,9 +55,7 @@
 --    a MACHINE-scoped suppression with reason=MAINTENANCE does set
 --    machines.status='MAINTENANCE' (mirroring the original's real
 --    behavior, since the machines table already has that status column),
---    and ending one reverts it to 'ACTIVE' (the value this ported schema's
---    seed data actually uses for machines.status -- not the original's
---    MachineOperatingStatus enum, which was never ported) only if it is still
+--    and ending one reverts it to 'OPERATING' only if it is still
 --    'MAINTENANCE' at that moment (never clobbers an unrelated status
 --    change made in between).
 -- 5. DiagnosticAction.assigned_to is a free-form user_id reference with no
