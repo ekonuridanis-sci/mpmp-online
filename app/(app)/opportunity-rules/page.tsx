@@ -106,8 +106,8 @@ export default function OpportunityRulesPage() {
             {KPI_CODES.map((k) => (<option key={k} value={k}>{k}</option>))}
           </select>
           <select value={direction} onChange={(e) => setDirection(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
-            <option value="HIGHER_IS_BETTER">Higher is better (breach = too low)</option>
-            <option value="LOWER_IS_BETTER">Lower is better (breach = too high)</option>
+            <option value="HIGHER_IS_BETTER">Higher is better (breach = too high)</option>
+            <option value="LOWER_IS_BETTER">Lower is better (breach = too low)</option>
           </select>
           <input placeholder="threshold value" value={thresholdValue} onChange={(e) => setThresholdValue(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 130 }} />
           <input placeholder="min effect %" value={minEffectPct} onChange={(e) => setMinEffectPct(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 110 }} />
