@@ -5,7 +5,7 @@ import { db } from "./db";
 import { ApiError } from "./http";
 import type { MachineLite } from "./analytics-helpers";
 import { fetchKpiSeries } from "./analytics-helpers";
-import type { PerformanceTargetRow, PerformanceBaselineRow } from "./serializers";
+import { toDateStr, type PerformanceTargetRow, type PerformanceBaselineRow } from "./serializers";
 
 export const SCOPE_TYPES = ["MACHINE", "SITE", "MACHINE_TYPE", "ORGANIZATION"] as const;
 export const DIRECTIONS = ["HIGHER_IS_BETTER", "LOWER_IS_BETTER"] as const;
@@ -72,11 +72,20 @@ export async function resolveTarget(machine: MachineLite, definitionCode: string
   for (const tier of tiers) {
     const rows = await targetsAtTier(tier.column, tier.value, definitionCode);
     if (rows.length === 0) continue;
-    const effective = rows.find((r) => r.effective_from <= asOf);
+    // effective_from is a `date` column -- the driver hands it back as a
+    // Date-like object, not a string (see serializers.ts::toDateStr's own
+    // comment), so it must be normalized to "YYYY-MM-DD" before comparing
+    // against asOf (a plain date string) or against another row's own
+    // effective_from. Comparing the raw values directly is a real bug:
+    // Date <= string coerces the Date to its numeric timestamp while the
+    // string fails ToNumber to NaN, so the comparison is always false --
+    // caught live-testing when a clearly past-dated target was still
+    // reported as "takes effect ... after the period being viewed."
+    const effective = rows.find((r) => (toDateStr(r.effective_from) as string) <= asOf);
     if (effective) return { row: effective, note: null };
     // Only future-dated rows exist at this tier -- apply the earliest one, labelled.
-    const earliestFuture = rows.reduce((a, b) => (a.effective_from < b.effective_from ? a : b));
-    return { row: earliestFuture, note: `This target takes effect from ${earliestFuture.effective_from}, after the period being viewed.` };
+    const earliestFuture = rows.reduce((a, b) => ((toDateStr(a.effective_from) as string) < (toDateStr(b.effective_from) as string) ? a : b));
+    return { row: earliestFuture, note: `This target takes effect from ${toDateStr(earliestFuture.effective_from)}, after the period being viewed.` };
   }
   return null;
 }
