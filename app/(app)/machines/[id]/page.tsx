@@ -14,11 +14,13 @@ export default function MachineDetailPage() {
   const [results, setResults] = useState<any[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [timeline, setTimeline] = useState<any[]>([]);
 
   function load() {
     api.getMachine(id).then(setMachine);
     api.listMachineParameters(id).then(setParameters);
     api.listBatches(id).then(setBatches);
+    api.getMachineEvents(id, 50).then(setTimeline).catch(() => {});
   }
 
   useEffect(() => {
@@ -135,6 +137,25 @@ export default function MachineDetailPage() {
             {batches.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No batches yet.</p>}
           </div>
         </div>
+      </div>
+
+      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginTop: 24 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Event timeline</h2>
+        <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 12 }}>
+          Newest first. Populated by diagnostics raised/resolved and alert suppressions started/ended on this
+          machine -- not retroactively backfilled with every alert or status change from before this feature existed.
+        </p>
+        {timeline.map((ev) => (
+          <div key={ev.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "8px 0", fontSize: 13 }}>
+            <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 999, background: "#eef2ff", color: "#4338ca", marginRight: 8 }}>
+              {ev.event_type}
+            </span>
+            <strong>{ev.title}</strong>
+            <span style={{ color: "#94a3b8" }}> &middot; {new Date(ev.occurred_at).toLocaleString()}</span>
+            {ev.description && <div style={{ color: "#64748b", marginTop: 2 }}>{ev.description}</div>}
+          </div>
+        ))}
+        {timeline.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No events recorded yet for this machine.</p>}
       </div>
     </div>
   );

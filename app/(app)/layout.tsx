@@ -83,6 +83,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/failure-events", label: "Failure Events", show: hasPerm("condition.view") },
     { href: "/maintenance-recommendations", label: "Recommendations", show: hasPerm("condition.view") },
     { href: "/manual-overrides", label: "Manual Overrides", show: hasPerm("condition.view") },
+    { href: "/diagnostics", label: "Diagnostics", show: hasPerm("diagnostic.read") },
+    { href: "/alert-suppressions", label: "Alert Suppressions", show: hasPerm("suppression.read") },
+    { href: "/notification-rules", label: "Notification Rules", show: hasPerm("notification_rule.read") },
   ].filter((n) => n.show);
 
   return (

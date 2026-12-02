@@ -238,6 +238,48 @@ export const api = {
   updateDataTag: (id: string, data: { tag_name?: string; description?: string; status?: string }) =>
     request<any>(`/data-tags/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   deleteDataTag: (id: string) => request<void>(`/data-tags/${id}`, { method: "DELETE" }),
+  listDiagnosticRules: (machineTypeId?: string) => request<any[]>(`/diagnostic-rules${machineTypeId ? `?machine_type_id=${machineTypeId}` : ""}`),
+  createDiagnosticRule: (data: {
+    code: string; name: string; machine_type_id: string; description?: string; conditions: any[];
+    potential_causes: string; recommended_inspections: string; base_confidence: number;
+    severity_points?: number; support_points_per_condition?: number; persistence_points_per_hour?: number; recurrence_points?: number;
+  }) => request<any>("/diagnostic-rules", { method: "POST", body: JSON.stringify(data) }),
+  listDiagnosticResults: (params?: { machine_id?: string; status?: string }) => {
+    const q = new URLSearchParams();
+    if (params?.machine_id) q.set("machine_id", params.machine_id);
+    if (params?.status) q.set("status", params.status);
+    const qs = q.toString();
+    return request<any[]>(`/diagnostic-results${qs ? `?${qs}` : ""}`);
+  },
+  raiseDiagnosticResult: (data: { diagnostic_rule_id: string; machine_id: string }) =>
+    request<any>("/diagnostic-results", { method: "POST", body: JSON.stringify(data) }),
+  updateDiagnosticResultStatus: (id: string, status: string) =>
+    request<any>(`/diagnostic-results/${id}`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  listDiagnosticActions: (diagnosticResultId: string) => request<any[]>(`/diagnostic-results/${diagnosticResultId}/actions`),
+  createDiagnosticAction: (diagnosticResultId: string, data: { description: string; assigned_to?: string; due_date?: string }) =>
+    request<any>(`/diagnostic-results/${diagnosticResultId}/actions`, { method: "POST", body: JSON.stringify(data) }),
+  updateDiagnosticAction: (id: string, data: { status?: string; description?: string }) =>
+    request<any>(`/diagnostic-actions/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  getMachineTimeline: (machineId: string) => request<any[]>(`/machines/${machineId}/timeline`),
+  getMachineEvents: (machineId: string, limit?: number) => request<any[]>(`/machines/${machineId}/events${limit ? `?limit=${limit}` : ""}`),
+  listAlertInvestigations: (alertId: string) => request<any[]>(`/alerts/${alertId}/investigations`),
+  createAlertInvestigation: (alertId: string, data: { note: string }) =>
+    request<any>(`/alerts/${alertId}/investigations`, { method: "POST", body: JSON.stringify(data) }),
+  updateAlertInvestigation: (id: string, data: { note?: string; status?: string }) =>
+    request<any>(`/alert-investigations/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  listNotificationRules: () => request<any[]>("/notification-rules"),
+  createNotificationRule: (data: {
+    name: string; organization_id?: string; machine_id?: string; minimum_severity: string;
+    channel: string; recipients: string[]; escalation_delay_minutes?: number;
+  }) => request<any>("/notification-rules", { method: "POST", body: JSON.stringify(data) }),
+  updateNotificationRule: (id: string, data: { name?: string; is_enabled?: boolean }) =>
+    request<any>(`/notification-rules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteNotificationRule: (id: string) => request<void>(`/notification-rules/${id}`, { method: "DELETE" }),
+  listAlertSuppressions: (machineId?: string) => request<any[]>(`/alert-suppressions${machineId ? `?machine_id=${machineId}` : ""}`),
+  createAlertSuppression: (data: {
+    scope: string; machine_id?: string; organization_id?: string; reason: string; notes?: string; starts_at: string; ends_at?: string;
+  }) => request<any>("/alert-suppressions", { method: "POST", body: JSON.stringify(data) }),
+  endAlertSuppression: (id: string) => request<any>(`/alert-suppressions/${id}/end`, { method: "POST" }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);

@@ -851,3 +851,212 @@ export function calcResultOut(r: CalcResultRow) {
     trace: r.trace,
   };
 }
+
+export interface DiagnosticRuleRow {
+  id: string;
+  code: string;
+  name: string;
+  machine_type_id: string;
+  description: string | null;
+  conditions: unknown;
+  potential_causes: string;
+  recommended_inspections: string;
+  base_confidence: string;
+  severity_points: string;
+  support_points_per_condition: string;
+  persistence_points_per_hour: string;
+  recurrence_points: string;
+  is_enabled: boolean;
+  is_demo: boolean;
+}
+
+export function diagnosticRuleOut(r: DiagnosticRuleRow) {
+  return {
+    id: r.id,
+    code: r.code,
+    name: r.name,
+    machine_type_id: r.machine_type_id,
+    description: r.description,
+    conditions: r.conditions,
+    potential_causes: r.potential_causes,
+    recommended_inspections: r.recommended_inspections,
+    base_confidence: parseFloat(r.base_confidence),
+    severity_points: parseFloat(r.severity_points),
+    support_points_per_condition: parseFloat(r.support_points_per_condition),
+    persistence_points_per_hour: parseFloat(r.persistence_points_per_hour),
+    recurrence_points: parseFloat(r.recurrence_points),
+    is_enabled: r.is_enabled,
+    is_demo: r.is_demo,
+  };
+}
+
+export interface DiagnosticResultRow {
+  id: string;
+  diagnostic_rule_id: string;
+  machine_id: string;
+  organization_id: string;
+  matched_alert_ids: unknown;
+  matched_conditions: unknown;
+  score: string;
+  score_band: string;
+  confidence: string;
+  is_recurrent: boolean;
+  occurrence_count_30d: number;
+  status: string;
+  first_raised_at: string | Date;
+  last_evaluated_at: string | Date;
+  resolved_at: string | Date | null;
+  is_demo: boolean;
+}
+
+export function diagnosticResultOut(r: DiagnosticResultRow) {
+  return {
+    id: r.id,
+    diagnostic_rule_id: r.diagnostic_rule_id,
+    machine_id: r.machine_id,
+    organization_id: r.organization_id,
+    matched_alert_ids: r.matched_alert_ids,
+    matched_conditions: r.matched_conditions,
+    score: parseFloat(r.score),
+    score_band: r.score_band,
+    confidence: parseFloat(r.confidence),
+    is_recurrent: r.is_recurrent,
+    occurrence_count_30d: r.occurrence_count_30d,
+    status: r.status,
+    first_raised_at: r.first_raised_at,
+    last_evaluated_at: r.last_evaluated_at,
+    resolved_at: r.resolved_at,
+    is_demo: r.is_demo,
+  };
+}
+
+export interface DiagnosticActionRow {
+  id: string;
+  diagnostic_result_id: string;
+  description: string;
+  assigned_to: string | null;
+  due_date: string | Date | null;
+  status: string;
+  completed_at: string | Date | null;
+}
+
+export function diagnosticActionOut(a: DiagnosticActionRow) {
+  return {
+    id: a.id,
+    diagnostic_result_id: a.diagnostic_result_id,
+    description: a.description,
+    assigned_to: a.assigned_to,
+    due_date: toDateStr(a.due_date),
+    status: a.status,
+    completed_at: a.completed_at,
+  };
+}
+
+export interface MachineEventRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  event_type: string;
+  occurred_at: string | Date;
+  title: string;
+  description: string | null;
+  data: unknown;
+  alert_id: string | null;
+  diagnostic_result_id: string | null;
+  is_demo: boolean;
+}
+
+export function machineEventOut(e: MachineEventRow) {
+  return {
+    id: e.id,
+    machine_id: e.machine_id,
+    organization_id: e.organization_id,
+    event_type: e.event_type,
+    occurred_at: e.occurred_at,
+    title: e.title,
+    description: e.description,
+    data: e.data,
+    alert_id: e.alert_id,
+    diagnostic_result_id: e.diagnostic_result_id,
+    is_demo: e.is_demo,
+  };
+}
+
+export interface AlertInvestigationRow {
+  id: string;
+  alert_id: string;
+  note: string;
+  status: string;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+}
+
+export function alertInvestigationOut(i: AlertInvestigationRow) {
+  return {
+    id: i.id,
+    alert_id: i.alert_id,
+    note: i.note,
+    status: i.status,
+    created_at: i.created_at,
+    updated_at: i.updated_at,
+    created_by: i.created_by,
+  };
+}
+
+export interface AlertNotificationRuleRow {
+  id: string;
+  name: string;
+  organization_id: string;
+  machine_id: string | null;
+  minimum_severity: string;
+  channel: string;
+  recipients: unknown;
+  escalation_delay_minutes: number | null;
+  is_enabled: boolean;
+}
+
+export function alertNotificationRuleOut(n: AlertNotificationRuleRow) {
+  return {
+    id: n.id,
+    name: n.name,
+    organization_id: n.organization_id,
+    machine_id: n.machine_id,
+    minimum_severity: n.minimum_severity,
+    channel: n.channel,
+    recipients: n.recipients,
+    escalation_delay_minutes: n.escalation_delay_minutes,
+    is_enabled: n.is_enabled,
+  };
+}
+
+export interface AlertSuppressionRow {
+  id: string;
+  organization_id: string;
+  scope: string;
+  machine_id: string | null;
+  reason: string;
+  notes: string | null;
+  starts_at: string | Date;
+  ends_at: string | Date | null;
+  ended_early_at: string | Date | null;
+  is_demo: boolean;
+}
+
+export function alertSuppressionOut(s: AlertSuppressionRow) {
+  const now = new Date();
+  const ended = s.ended_early_at !== null || (s.ends_at !== null && new Date(s.ends_at) < now);
+  return {
+    id: s.id,
+    organization_id: s.organization_id,
+    scope: s.scope,
+    machine_id: s.machine_id,
+    reason: s.reason,
+    notes: s.notes,
+    starts_at: s.starts_at,
+    ends_at: s.ends_at,
+    ended_early_at: s.ended_early_at,
+    is_active: !ended,
+    is_demo: s.is_demo,
+  };
+}
