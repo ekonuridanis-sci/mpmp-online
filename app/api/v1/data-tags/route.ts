@@ -71,6 +71,6 @@ export const POST = withErrorHandling(async (req) => {
     )
   `;
   const rows = await db.sql<DataTagRow>`SELECT * FROM data_tags WHERE id = ${id}`;
-  await writeAuditLog({ actorUserId: actor.id, action: "create", entityType: "data_tag", entityId: id, newValue: { tag_code: body.tag_code } });
+  await writeAuditLog({ actorUserId: actor.id, organizationId: source.organization_id, action: "create", entityType: "data_tag", entityId: id, newValue: { tag_code: body.tag_code } });
   return NextResponse.json(dataTagOut(rows[0]), { status: 201 });
 });

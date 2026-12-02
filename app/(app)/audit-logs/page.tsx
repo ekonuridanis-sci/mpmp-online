@@ -59,7 +59,7 @@ export default function AuditLogsPage() {
                 <td style={{ padding: 12, fontSize: 13, color: "#64748b", whiteSpace: "nowrap" }}>
                   {new Date(l.timestamp).toLocaleString()}
                 </td>
-                <td style={{ padding: 12, fontSize: 13 }}>{l.actor_user_id ? l.actor_user_id.slice(0, 8) : "system"}</td>
+                <td style={{ padding: 12, fontSize: 13 }}>{l.actor_id ? l.actor_id.slice(0, 8) : "system"}</td>
                 <td style={{ padding: 12, fontSize: 13 }}>
                   <span style={{
                     fontSize: 11, padding: "2px 8px", borderRadius: 999,

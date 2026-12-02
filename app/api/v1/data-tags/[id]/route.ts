@@ -3,7 +3,7 @@ import { db, nowIso } from "@/lib/server/db";
 import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { withErrorHandling } from "@/lib/server/http";
 import { dataTagOut } from "@/lib/server/serializers";
-import { getDataTagOr404, assertDataTagInScope } from "@/lib/server/integration-helpers";
+import { getDataTagOr404, assertDataTagInScope, getDataSourceOr404 } from "@/lib/server/integration-helpers";
 import { writeAuditLog } from "@/lib/server/audit";
 
 export const GET = withErrorHandling(async (req, { params }) => {
@@ -46,7 +46,8 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
     WHERE id = ${row.id}
   `;
   const updated = await getDataTagOr404(row.id);
-  await writeAuditLog({ actorUserId: actor.id, action: "update", entityType: "data_tag", entityId: row.id, newValue: body });
+  const source = await getDataSourceOr404(row.data_source_id);
+  await writeAuditLog({ actorUserId: actor.id, organizationId: source.organization_id, action: "update", entityType: "data_tag", entityId: row.id, newValue: body });
   return NextResponse.json(dataTagOut(updated));
 });
 
@@ -57,6 +58,7 @@ export const DELETE = withErrorHandling(async (req, { params }) => {
 
   const now = nowIso();
   await db.sql`UPDATE data_tags SET deleted_at = ${now}, status = 'INACTIVE', updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${row.id}`;
-  await writeAuditLog({ actorUserId: actor.id, action: "delete", entityType: "data_tag", entityId: row.id });
+  const source = await getDataSourceOr404(row.data_source_id);
+  await writeAuditLog({ actorUserId: actor.id, organizationId: source.organization_id, action: "delete", entityType: "data_tag", entityId: row.id });
   return new NextResponse(null, { status: 204 });
 });

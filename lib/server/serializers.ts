@@ -725,31 +725,42 @@ export function assetCostOut(c: AssetCostRow) {
   };
 }
 
+// Matches the audit_logs table already shipped in the base init schema
+// (20261201060000) -- actor_id/organization_id/old_values/new_values/
+// created_at, not the actor_user_id/old_value/new_value/timestamp shape
+// this batch originally (and wrongly) assumed before its first deploy
+// failed with "relation audit_logs already exists".
 export interface AuditLogRow {
   id: string;
-  actor_user_id: string | null;
+  actor_id: string | null;
+  organization_id: string | null;
   action: string;
   entity_type: string;
   entity_id: string | null;
-  old_value: unknown;
-  new_value: unknown;
+  old_values: unknown;
+  new_values: unknown;
   reason: string | null;
-  ip_address: string | null;
-  timestamp: string | Date;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+  updated_by: string | null;
 }
 
 export function auditLogOut(a: AuditLogRow) {
   return {
     id: a.id,
-    actor_user_id: a.actor_user_id,
+    actor_id: a.actor_id,
+    organization_id: a.organization_id,
     action: a.action,
     entity_type: a.entity_type,
     entity_id: a.entity_id,
-    old_value: a.old_value,
-    new_value: a.new_value,
+    old_values: a.old_values,
+    new_values: a.new_values,
     reason: a.reason,
-    ip_address: a.ip_address,
-    timestamp: a.timestamp,
+    // "timestamp" is the field name the frontend reads; it's just
+    // created_at under a friendlier name (this table has no separate
+    // "timestamp" column of its own).
+    timestamp: a.created_at,
   };
 }
 

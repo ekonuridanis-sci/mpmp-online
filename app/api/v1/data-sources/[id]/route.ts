@@ -30,7 +30,7 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
     WHERE id = ${row.id}
   `;
   const updated = await getDataSourceOr404(row.id);
-  await writeAuditLog({ actorUserId: actor.id, action: "update", entityType: "data_source", entityId: row.id, newValue: body });
+  await writeAuditLog({ actorUserId: actor.id, organizationId: row.organization_id, action: "update", entityType: "data_source", entityId: row.id, newValue: body });
   return NextResponse.json(dataSourceOut(updated));
 });
 
@@ -41,6 +41,6 @@ export const DELETE = withErrorHandling(async (req, { params }) => {
 
   const now = nowIso();
   await db.sql`UPDATE data_sources SET deleted_at = ${now}, status = 'INACTIVE', updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${row.id}`;
-  await writeAuditLog({ actorUserId: actor.id, action: "delete", entityType: "data_source", entityId: row.id });
+  await writeAuditLog({ actorUserId: actor.id, organizationId: row.organization_id, action: "delete", entityType: "data_source", entityId: row.id });
   return new NextResponse(null, { status: 204 });
 });

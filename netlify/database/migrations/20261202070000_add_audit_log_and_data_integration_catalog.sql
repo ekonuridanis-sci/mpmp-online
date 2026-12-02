@@ -1,18 +1,34 @@
 -- Fifth module batch: Audit Trail + a basic Data Sources/Data Tags
 -- catalogue, per the user's choice ("Audit Trail & Data Tags/Sources").
 --
--- AUDIT TRAIL -- disclosed scope: the original's audit_logs table is
--- written from `write_audit_log()` calls sprinkled across every mutating
--- endpoint in the whole backend. This migration adds the table and a
--- read-only API/page, and this batch wires write calls into the NEW
--- routes it adds (data sources, data tags) -- it does NOT retroactively
--- instrument the dozens of routes already shipped in the previous four
--- batches (users, organizations, sites, areas, fuel, spare parts,
--- technicians, work orders, alert rules, condition rules, failure events,
--- maintenance recommendations, manual overrides, assets and their sub-
--- resources). Retrofitting all of those is a large, cross-cutting change
--- of its own and is left for a future batch if wanted -- the audit log
--- will start out near-empty and grow only from here forward.
+-- AUDIT TRAIL -- CORRECTION vs. this migration's first (failed) attempt:
+-- the base init migration (20261201060000) already ships an audit_logs
+-- table AND audit.read/write/delete permission rows (already granted:
+-- SUPER_ADMIN/ORG_ADMIN get all three, ENGINEER gets audit.read) -- this
+-- was discovered only when the first deploy of this batch failed with
+-- "relation audit_logs already exists". This migration does NOT recreate
+-- that table or those permissions; it only adds the data_sources/
+-- data_tags catalogue and its own integration.* permissions. The
+-- application code (lib/server/audit.ts, serializers, the audit-logs
+-- route and page) was rewritten to match the EXISTING audit_logs schema:
+-- actor_id (not actor_user_id), organization_id (present directly, so
+-- scoping needs no join through users), action varchar(80), entity_type
+-- varchar(60), entity_id, old_values/new_values (json, not jsonb),
+-- reason varchar(500), created_at/updated_at/created_by/updated_by (no
+-- separate "timestamp" column, no ip_address column).
+--
+-- The original's audit_logs table is written from a `write_audit_log()`
+-- call sprinkled across every mutating endpoint in the whole backend.
+-- This batch wires write calls into the NEW routes it adds (data
+-- sources, data tags) only -- it does NOT retroactively instrument the
+-- dozens of routes already shipped in the previous four batches (users,
+-- organizations, sites, areas, fuel, spare parts, technicians, work
+-- orders, alert rules, condition rules, failure events, maintenance
+-- recommendations, manual overrides, assets and their sub-resources).
+-- Retrofitting all of those is a large, cross-cutting change of its own
+-- and is left for a future batch if wanted -- the audit log will start
+-- out near-empty (whatever test/demo data already exists) and grow only
+-- from here forward.
 --
 -- DATA SOURCES / DATA TAGS -- disclosed scope: the original's STEP11 "IoT,
 -- SCADA & Real-Time Data Integration Engine" is a full live-ingestion
@@ -36,21 +52,6 @@
 -- need a mapping's own independent version history), sensor-freshness
 -- alert_rule_id, and the integration-health/data-quality-events
 -- monitoring endpoints (nothing is actually flowing to monitor).
-
-CREATE TABLE public.audit_logs (
-    id uuid NOT NULL PRIMARY KEY,
-    actor_user_id uuid REFERENCES public.users(id),
-    action character varying(100) NOT NULL,
-    entity_type character varying(100) NOT NULL,
-    entity_id uuid,
-    old_value jsonb,
-    new_value jsonb,
-    reason character varying(1000),
-    ip_address character varying(64),
-    "timestamp" timestamp with time zone NOT NULL DEFAULT now()
-);
-CREATE INDEX idx_audit_logs_timestamp ON public.audit_logs ("timestamp" DESC);
-CREATE INDEX idx_audit_logs_entity ON public.audit_logs (entity_type, entity_id);
 
 CREATE TABLE public.data_sources (
     id uuid NOT NULL PRIMARY KEY,
@@ -97,15 +98,11 @@ CREATE TABLE public.data_tags (
 );
 
 INSERT INTO public.permissions (id, code, resource, action, created_at, updated_at, created_by, updated_by) VALUES
-  ('f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a01', 'audit.read', 'audit', 'read', now(), now(), NULL, NULL),
   ('f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a02', 'integration.read', 'integration', 'read', now(), now(), NULL, NULL),
   ('f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a03', 'integration.write', 'integration', 'write', now(), now(), NULL, NULL),
   ('f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a04', 'integration.delete', 'integration', 'delete', now(), now(), NULL, NULL);
 
 INSERT INTO public.role_permissions (role_id, permission_id) VALUES
-  -- audit.read: SUPER_ADMIN/ORG_ADMIN only (administrative/security surface)
-  ('8b3c059c-39ac-436d-9ae6-34a68101e594', 'f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a01'),
-  ('97a68d43-d92b-4c18-ba7d-42bd4f9e7683', 'f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a01'),
   -- integration.read: all 6 roles
   ('8b3c059c-39ac-436d-9ae6-34a68101e594', 'f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a02'),
   ('97a68d43-d92b-4c18-ba7d-42bd4f9e7683', 'f4d3c0c3-6b2f-4a3b-8e5f-3c4d5e6f7a02'),

@@ -12,17 +12,21 @@ export const GET = withErrorHandling(async (req) => {
   const url = new URL(req.url);
   const limit = Math.min(Number(url.searchParams.get("limit") ?? 200) || 200, 500);
 
-  // Scoped approximately by actor's organization (same documented
-  // limitation as the original: full entity-based scoping, e.g. site/
-  // machine ownership, is not attempted here).
+  // audit_logs carries organization_id directly (part of the base init
+  // schema), so scoping needs no join through users. Rows with a null
+  // organization_id (e.g. system-level actions) are included for
+  // SUPER_ADMIN/ORG_ADMIN's own org view would otherwise never see them;
+  // scoped non-admins also see them since they can't be attributed
+  // elsewhere -- same documented limitation as the original, which does
+  // not attempt full entity-based scoping (e.g. site/machine ownership)
+  // for the audit log either.
   const rows = orgId
     ? await db.sql<AuditLogRow>`
-        SELECT al.* FROM audit_logs al
-        LEFT JOIN users u ON u.id = al.actor_user_id
-        WHERE u.organization_id = ${orgId} OR al.actor_user_id IS NULL
-        ORDER BY al."timestamp" DESC
+        SELECT * FROM audit_logs
+        WHERE organization_id = ${orgId} OR organization_id IS NULL
+        ORDER BY created_at DESC
         LIMIT ${limit}
       `
-    : await db.sql<AuditLogRow>`SELECT * FROM audit_logs ORDER BY "timestamp" DESC LIMIT ${limit}`;
+    : await db.sql<AuditLogRow>`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT ${limit}`;
   return NextResponse.json(rows.map(auditLogOut));
 });

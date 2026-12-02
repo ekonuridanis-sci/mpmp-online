@@ -50,6 +50,6 @@ export const POST = withErrorHandling(async (req) => {
     VALUES (${id}, ${organizationId}, ${body.site_id ?? null}, ${body.area_id ?? null}, ${body.machine_id ?? null}, ${body.source_code}, ${body.source_name}, ${body.source_type}, ${body.description ?? null}, 'ACTIVE', false, ${now}, ${now}, ${actor.id}, ${actor.id})
   `;
   const rows = await db.sql<DataSourceRow>`SELECT * FROM data_sources WHERE id = ${id}`;
-  await writeAuditLog({ actorUserId: actor.id, action: "create", entityType: "data_source", entityId: id, newValue: { source_code: body.source_code, source_type: body.source_type } });
+  await writeAuditLog({ actorUserId: actor.id, organizationId, action: "create", entityType: "data_source", entityId: id, newValue: { source_code: body.source_code, source_type: body.source_type } });
   return NextResponse.json(dataSourceOut(rows[0]), { status: 201 });
 });
