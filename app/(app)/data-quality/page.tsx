@@ -4,6 +4,17 @@ import { api } from "@/lib/api";
 
 const CHECK_TYPES = ["RANGE_CHECK", "MISSING_VALUE", "STALE_DATA", "DUPLICATE_VALUE", "RATE_OF_CHANGE"];
 
+// Only these two check types actually read a rule's threshold_value
+// (STALE_DATA: max age in hours; RATE_OF_CHANGE: max rate per hour).
+// RANGE_CHECK always reads its bounds from the parameter's own
+// soft_min/soft_max/hard_min/hard_max (set on the parameter definition,
+// not here), and MISSING_VALUE/DUPLICATE_VALUE are binary checks with no
+// threshold -- a value typed into this field for those three would be
+// silently ignored, so the input is disabled for them rather than
+// accepting a number that does nothing.
+const THRESHOLD_USING_CHECKS = ["STALE_DATA", "RATE_OF_CHANGE"];
+const RANGE_CHECK_NOTE = "RANGE_CHECK uses the parameter's own configured soft/hard min & max (Reference Data) -- not a threshold set here.";
+
 const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
 const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
@@ -63,7 +74,8 @@ export default function DataQualityPage() {
   async function addRule() {
     setError(null);
     try {
-      await api.createDataQualityRule({ check_type: ruleType, threshold_value: ruleThreshold ? Number(ruleThreshold) : undefined });
+      const threshold = THRESHOLD_USING_CHECKS.includes(ruleType) && ruleThreshold ? Number(ruleThreshold) : undefined;
+      await api.createDataQualityRule({ check_type: ruleType, threshold_value: threshold });
       setRuleThreshold("");
       loadRules();
     } catch (e: any) { setError(e.message); }
@@ -109,13 +121,25 @@ export default function DataQualityPage() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <Section title="Quality rules">
-          <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, marginBottom: 4, flexWrap: "wrap" }}>
             <select value={ruleType} onChange={(e) => setRuleType(e.target.value)} style={inputStyle}>
               {CHECK_TYPES.map((t) => (<option key={t} value={t}>{t}</option>))}
             </select>
-            <input type="number" value={ruleThreshold} onChange={(e) => setRuleThreshold(e.target.value)} placeholder="Threshold (optional)" style={{ ...inputStyle, width: 140 }} />
+            <input
+              type="number"
+              value={ruleThreshold}
+              onChange={(e) => setRuleThreshold(e.target.value)}
+              placeholder={THRESHOLD_USING_CHECKS.includes(ruleType) ? "Threshold (optional)" : "Not used by this check"}
+              disabled={!THRESHOLD_USING_CHECKS.includes(ruleType)}
+              style={{ ...inputStyle, width: 160, background: THRESHOLD_USING_CHECKS.includes(ruleType) ? "#fff" : "#f1f5f9", color: THRESHOLD_USING_CHECKS.includes(ruleType) ? "inherit" : "#94a3b8" }}
+            />
             <button onClick={addRule} style={btnStyle}>Add rule (global)</button>
           </div>
+          {ruleType === "RANGE_CHECK" && <p style={{ color: "#94a3b8", fontSize: 11, marginBottom: 12 }}>{RANGE_CHECK_NOTE}</p>}
+          {ruleType !== "RANGE_CHECK" && !THRESHOLD_USING_CHECKS.includes(ruleType) && (
+            <p style={{ color: "#94a3b8", fontSize: 11, marginBottom: 12 }}>{ruleType} is a pass/fail check with no threshold.</p>
+          )}
+          {THRESHOLD_USING_CHECKS.includes(ruleType) && <div style={{ marginBottom: 12 }} />}
           {rules.map((r) => (
             <div key={r.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>
