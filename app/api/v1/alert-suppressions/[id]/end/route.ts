@@ -22,7 +22,11 @@ export const POST = withErrorHandling(async (req, { params }) => {
   const now = nowIso();
   await db.sql`UPDATE alert_suppressions SET ended_early_at = ${now}, updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${row.id}`;
   if (row.machine_id && row.reason === "MAINTENANCE") {
-    await db.sql`UPDATE machines SET status = 'OPERATING', updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${row.machine_id} AND status = 'MAINTENANCE'`;
+    // Revert to 'ACTIVE' -- the value actually seeded/used for machines.status in this ported
+    // schema (the original's MachineOperatingStatus enum is RUNNING/STOPPED/MAINTENANCE/UNKNOWN,
+    // but no prior batch ported that enum; machines here use the generic EntityStatus-style
+    // ACTIVE/INACTIVE convention instead, same as sites/areas/organizations).
+    await db.sql`UPDATE machines SET status = 'ACTIVE', updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${row.machine_id} AND status = 'MAINTENANCE'`;
     await writeMachineEvent({
       machineId: row.machine_id, organizationId: row.organization_id, eventType: "SUPPRESSION_ENDED",
       title: `Suppression ended (${row.reason})`, data: { scope: row.scope, reason: row.reason },

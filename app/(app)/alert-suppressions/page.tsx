@@ -60,7 +60,7 @@ export default function AlertSuppressionsPage() {
       <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
         Time-boxed windows that record a reasoned pause on alerting for a machine or a whole organization. Starting
         a MACHINE-scoped suppression with reason MAINTENANCE also sets that machine&apos;s status to MAINTENANCE;
-        ending one reverts it to OPERATING. There is no background worker here to end a suppression automatically
+        ending one reverts it to ACTIVE. There is no background worker here to end a suppression automatically
         when its end time passes -- use &quot;End now&quot; to close one out and flip the machine status back.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 24 }}>
