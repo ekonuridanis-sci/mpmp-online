@@ -66,6 +66,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/users", label: "Users", show: hasPerm("user.read") },
     { href: "/organizations", label: "Organizations", show: hasPerm("organization.read") },
     { href: "/settings", label: "Settings & API", show: hasPerm("settings.read") || hasPerm("security.api.manage") },
+    { href: "/audit-logs", label: "Audit Trail", show: hasPerm("audit.read") },
   ].filter((n) => n.show);
   const visibleRefNav = [
     { href: "/sites", label: "Sites", show: hasPerm("site.read") },
@@ -74,6 +75,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/fuel", label: "Fuel Catalogue", show: hasPerm("fuel.read") },
     { href: "/spare-parts", label: "Spare Parts", show: hasPerm("maintenance.read") },
     { href: "/technicians", label: "Technicians", show: hasPerm("maintenance.read") },
+    { href: "/data-sources", label: "Data Sources & Tags", show: hasPerm("integration.read") },
   ].filter((n) => n.show);
   const visibleConditionNav = [
     { href: "/alert-rules", label: "Alert Rules", show: hasPerm("alert.read") },

@@ -725,6 +725,108 @@ export function assetCostOut(c: AssetCostRow) {
   };
 }
 
+export interface AuditLogRow {
+  id: string;
+  actor_user_id: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  old_value: unknown;
+  new_value: unknown;
+  reason: string | null;
+  ip_address: string | null;
+  timestamp: string | Date;
+}
+
+export function auditLogOut(a: AuditLogRow) {
+  return {
+    id: a.id,
+    actor_user_id: a.actor_user_id,
+    action: a.action,
+    entity_type: a.entity_type,
+    entity_id: a.entity_id,
+    old_value: a.old_value,
+    new_value: a.new_value,
+    reason: a.reason,
+    ip_address: a.ip_address,
+    timestamp: a.timestamp,
+  };
+}
+
+export interface DataSourceRow {
+  id: string;
+  organization_id: string;
+  site_id: string | null;
+  area_id: string | null;
+  machine_id: string | null;
+  source_code: string;
+  source_name: string;
+  source_type: string;
+  description: string | null;
+  status: string;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function dataSourceOut(d: DataSourceRow) {
+  return {
+    id: d.id,
+    organization_id: d.organization_id,
+    site_id: d.site_id,
+    area_id: d.area_id,
+    machine_id: d.machine_id,
+    source_code: d.source_code,
+    source_name: d.source_name,
+    source_type: d.source_type,
+    description: d.description,
+    status: d.status,
+    is_demo: d.is_demo,
+    created_at: d.created_at,
+    updated_at: d.updated_at,
+  };
+}
+
+export interface DataTagRow {
+  id: string;
+  data_source_id: string;
+  tag_code: string;
+  tag_name: string;
+  machine_id: string | null;
+  parameter_id: string | null;
+  external_tag: string | null;
+  description: string | null;
+  data_type: string;
+  unit: string | null;
+  raw_unit: string | null;
+  scale_factor: string;
+  offset: string;
+  status: string;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function dataTagOut(t: DataTagRow) {
+  return {
+    id: t.id,
+    data_source_id: t.data_source_id,
+    tag_code: t.tag_code,
+    tag_name: t.tag_name,
+    machine_id: t.machine_id,
+    parameter_id: t.parameter_id,
+    external_tag: t.external_tag,
+    description: t.description,
+    data_type: t.data_type,
+    unit: t.unit,
+    raw_unit: t.raw_unit,
+    scale_factor: parseFloat(t.scale_factor),
+    offset: parseFloat(t.offset),
+    status: t.status,
+    is_demo: t.is_demo,
+    created_at: t.created_at,
+  };
+}
+
 export function calcResultOut(r: CalcResultRow) {
   return {
     id: r.id,

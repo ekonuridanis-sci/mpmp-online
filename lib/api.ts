@@ -220,6 +220,24 @@ export const api = {
   listAssetCosts: (assetId: string) => request<any[]>(`/assets/${assetId}/costs`),
   createAssetCost: (assetId: string, data: { cost_type: string; description?: string; amount: number; currency?: string; incurred_at: string }) =>
     request<any>(`/assets/${assetId}/costs`, { method: "POST", body: JSON.stringify(data) }),
+  listAuditLogs: (limit?: number) => request<any[]>(`/audit-logs${limit ? `?limit=${limit}` : ""}`),
+  listDataSources: () => request<any[]>("/data-sources"),
+  createDataSource: (data: {
+    source_code: string; source_name: string; source_type: string; organization_id?: string;
+    site_id?: string; area_id?: string; machine_id?: string; description?: string;
+  }) => request<any>("/data-sources", { method: "POST", body: JSON.stringify(data) }),
+  updateDataSource: (id: string, data: { source_name?: string; description?: string; status?: string }) =>
+    request<any>(`/data-sources/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteDataSource: (id: string) => request<void>(`/data-sources/${id}`, { method: "DELETE" }),
+  listDataTags: (dataSourceId?: string) => request<any[]>(`/data-tags${dataSourceId ? `?data_source_id=${dataSourceId}` : ""}`),
+  createDataTag: (data: {
+    data_source_id: string; tag_code: string; tag_name: string; machine_id?: string; parameter_id?: string;
+    external_tag?: string; description?: string; data_type: string; unit?: string; raw_unit?: string;
+    scale_factor?: number; offset?: number;
+  }) => request<any>("/data-tags", { method: "POST", body: JSON.stringify(data) }),
+  updateDataTag: (id: string, data: { tag_name?: string; description?: string; status?: string }) =>
+    request<any>(`/data-tags/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteDataTag: (id: string) => request<void>(`/data-tags/${id}`, { method: "DELETE" }),
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);
