@@ -1778,3 +1778,71 @@ export function historianAggregateOut(a: HistorianAggregateRow) {
     created_at: a.created_at,
   };
 }
+
+export interface OperationalIssueRow {
+  id: string;
+  organization_id: string;
+  machine_id: string;
+  title: string;
+  description: string | null;
+  source_type: string;
+  source_id: string | null;
+  severity: string;
+  status: string;
+  priority_band: string | null;
+  priority_score: string | number | null;
+  priority_confidence: string | number | null;
+  priority_computed_at: string | Date | null;
+  opened_at: string | Date;
+  resolved_at: string | Date | null;
+  closed_at: string | Date | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function operationalIssueOut(i: OperationalIssueRow) {
+  return {
+    id: i.id,
+    organization_id: i.organization_id,
+    machine_id: i.machine_id,
+    title: i.title,
+    description: i.description,
+    source_type: i.source_type,
+    source_id: i.source_id,
+    severity: i.severity,
+    status: i.status,
+    priority_band: i.priority_band,
+    priority_score: i.priority_score === null ? null : Number(i.priority_score),
+    priority_confidence: i.priority_confidence === null ? null : Number(i.priority_confidence),
+    priority_computed_at: i.priority_computed_at,
+    opened_at: i.opened_at,
+    resolved_at: i.resolved_at,
+    closed_at: i.closed_at,
+    is_demo: i.is_demo,
+    created_at: i.created_at,
+    updated_at: i.updated_at,
+  };
+}
+
+export interface OperationalIssueStatusHistoryRow {
+  id: string;
+  issue_id: string;
+  from_status: string | null;
+  to_status: string;
+  note: string | null;
+  changed_by: string | null;
+  changed_at: string | Date;
+}
+
+export function operationalIssueStatusHistoryOut(h: OperationalIssueStatusHistoryRow) {
+  return {
+    id: h.id,
+    issue_id: h.issue_id,
+    from_status: h.from_status,
+    to_status: h.to_status,
+    note: h.note,
+    changed_by: h.changed_by,
+    changed_at: h.changed_at,
+  };
+}

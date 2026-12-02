@@ -484,4 +484,27 @@ export const api = {
   },
   computeHistorianAggregates: (data: { machine_id: string; parameter_definition_id: string; bucket_size: string; method: string; from: string; to: string }) =>
     request<{ buckets_computed: number }>("/historian/aggregates/compute", { method: "POST", body: JSON.stringify(data) }),
+
+  getCommandCenterSummary: () => request<any>("/command-center/summary"),
+  listMachineHealth: (machine_id?: string) => request<any[]>(`/command-center/health${machine_id ? `?machine_id=${machine_id}` : ""}`),
+  getHealthWeights: () => request<{ organization_id: string | null; weights: Record<string, number> }>("/command-center/health-weights"),
+  setHealthWeights: (weights: Record<string, number>) =>
+    request<{ organization_id: string | null; weights: Record<string, number> }>("/command-center/health-weights", { method: "PUT", body: JSON.stringify({ weights }) }),
+
+  listOperationalIssues: (params: { machine_id?: string; status?: string; severity?: string; priority_band?: string } = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== "") q.set(k, String(v)); });
+    const qs = q.toString();
+    return request<any[]>(`/command-center/issues${qs ? `?${qs}` : ""}`);
+  },
+  createOperationalIssue: (data: { machine_id: string; title: string; description?: string; severity: string }) =>
+    request<any>("/command-center/issues", { method: "POST", body: JSON.stringify(data) }),
+  syncOperationalIssues: (machine_id?: string) =>
+    request<{ opened: number }>("/command-center/issues/sync", { method: "POST", body: JSON.stringify(machine_id ? { machine_id } : {}) }),
+  getOperationalIssue: (id: string) => request<any>(`/command-center/issues/${id}`),
+  transitionOperationalIssue: (id: string, to_status: string, note?: string) =>
+    request<any>(`/command-center/issues/${id}/status`, { method: "POST", body: JSON.stringify({ to_status, note }) }),
+  prioritizeOperationalIssue: (id: string) => request<any>(`/command-center/issues/${id}/prioritize`, { method: "POST" }),
+  runPriorityEngine: (machine_id?: string) =>
+    request<{ processed: number }>("/command-center/priority/run", { method: "POST", body: JSON.stringify(machine_id ? { machine_id } : {}) }),
 };
