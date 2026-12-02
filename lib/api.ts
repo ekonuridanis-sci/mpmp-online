@@ -320,7 +320,10 @@ export const api = {
     request<any>(`/analytics/machines/${machineId}/change`, { method: "POST", body: JSON.stringify(data) }),
   runDeviation: (machineId: string, data: { kpi_code: string; period_preset: string; baseline_period_preset?: string }) =>
     request<any>(`/analytics/machines/${machineId}/deviation`, { method: "POST", body: JSON.stringify(data) }),
-  runGap: (machineId: string, data: { kpi_code: string; period_preset: string; target_value: number }) =>
+  // target_value is now optional (batch 9): when omitted, the backend
+  // auto-resolves a configured performance target; an explicit value here
+  // always still wins.
+  runGap: (machineId: string, data: { kpi_code: string; period_preset: string; target_value?: number }) =>
     request<any>(`/analytics/machines/${machineId}/gap`, { method: "POST", body: JSON.stringify(data) }),
   runTrend: (machineId: string, data: { kpi_code: string; period_preset: string }) =>
     request<any>(`/analytics/machines/${machineId}/trend`, { method: "POST", body: JSON.stringify(data) }),
@@ -358,6 +361,34 @@ export const api = {
   listScenarios: (machineId: string) => request<any[]>(`/analytics/machines/${machineId}/what-if`),
   runWhatIf: (machineId: string, data: { kpi_code: string; overrides: Record<string, number> }) =>
     request<any>(`/analytics/machines/${machineId}/what-if`, { method: "POST", body: JSON.stringify(data) }),
+
+  // Targets & KPI Performance Status (batch 9)
+  listTargets: (definitionCode?: string) => request<any[]>(`/targets${definitionCode ? `?definition_code=${definitionCode}` : ""}`),
+  createTarget: (data: {
+    scope_type: string; machine_id?: string; site_id?: string; machine_type_id?: string; organization_id?: string;
+    definition_code: string; target_value: number; unit_label?: string; direction: string;
+    excellent_deviation_pct: number; warning_deviation_pct: number; critical_deviation_pct: number;
+    effective_from: string; source?: string;
+  }) => request<any>("/targets", { method: "POST", body: JSON.stringify(data) }),
+  updateTarget: (id: string, data: {
+    target_value?: number; unit_label?: string; direction?: string;
+    excellent_deviation_pct?: number; warning_deviation_pct?: number; critical_deviation_pct?: number;
+    effective_from?: string; source?: string;
+  }) => request<any>(`/targets/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  deleteTarget: (id: string) => request<void>(`/targets/${id}`, { method: "DELETE" }),
+  resolveTarget: (machineId: string, definitionCode: string, asOf?: string) =>
+    request<any>(`/targets/resolve?machine_id=${machineId}&definition_code=${definitionCode}${asOf ? `&as_of=${asOf}` : ""}`),
+  getKpiStatus: (machineId: string, definitionCode: string, periodPreset: string) =>
+    request<any>(`/targets/status?machine_id=${machineId}&definition_code=${definitionCode}&period_preset=${periodPreset}`),
+
+  listBaselines: (machineId: string, definitionCode?: string) =>
+    request<any[]>(`/baselines?machine_id=${machineId}${definitionCode ? `&definition_code=${definitionCode}` : ""}`),
+  createBaseline: (data: {
+    machine_id: string; definition_code: string; baseline_value: number; unit_label?: string;
+    period_start: string; period_end: string; method?: string; sample_count: number;
+  }) => request<any>("/baselines", { method: "POST", body: JSON.stringify(data) }),
+  suggestBaseline: (data: { machine_id: string; definition_code: string; period_preset: string; unit_label?: string }) =>
+    request<any>("/baselines/suggest", { method: "POST", body: JSON.stringify(data) }),
 
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();

@@ -1383,3 +1383,83 @@ export function analyticsScenarioOut(s: AnalyticsScenarioRow) {
     created_at: s.created_at,
   };
 }
+
+export interface PerformanceTargetRow {
+  id: string;
+  organization_id: string;
+  scope_type: string;
+  machine_id: string | null;
+  site_id: string | null;
+  machine_type_id: string | null;
+  definition_code: string;
+  target_value: string;
+  unit_label: string | null;
+  direction: string;
+  excellent_deviation_pct: string;
+  warning_deviation_pct: string;
+  critical_deviation_pct: string;
+  effective_from: string;
+  source: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+  updated_by: string | null;
+  deleted_at: string | Date | null;
+}
+
+export function performanceTargetOut(t: PerformanceTargetRow) {
+  return {
+    id: t.id,
+    organization_id: t.organization_id,
+    scope_type: t.scope_type,
+    machine_id: t.machine_id,
+    site_id: t.site_id,
+    machine_type_id: t.machine_type_id,
+    definition_code: t.definition_code,
+    target_value: Number(t.target_value),
+    unit_label: t.unit_label,
+    direction: t.direction,
+    excellent_deviation_pct: Number(t.excellent_deviation_pct),
+    warning_deviation_pct: Number(t.warning_deviation_pct),
+    critical_deviation_pct: Number(t.critical_deviation_pct),
+    effective_from: t.effective_from,
+    source: t.source,
+    is_demo: t.is_demo,
+    created_at: t.created_at,
+    updated_at: t.updated_at,
+  };
+}
+
+export interface PerformanceBaselineRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  definition_code: string;
+  baseline_value: string;
+  unit_label: string | null;
+  period_start: string;
+  period_end: string;
+  method: string;
+  sample_count: number;
+  is_demo: boolean;
+  created_at: string | Date;
+  created_by: string | null;
+}
+
+export function performanceBaselineOut(b: PerformanceBaselineRow) {
+  return {
+    id: b.id,
+    machine_id: b.machine_id,
+    organization_id: b.organization_id,
+    definition_code: b.definition_code,
+    baseline_value: Number(b.baseline_value),
+    unit_label: b.unit_label,
+    period_start: b.period_start,
+    period_end: b.period_end,
+    method: b.method,
+    sample_count: b.sample_count,
+    is_demo: b.is_demo,
+    created_at: b.created_at,
+  };
+}

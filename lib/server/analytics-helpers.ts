@@ -23,6 +23,7 @@ export interface MachineLite {
   id: string;
   organization_id: string;
   machine_type_id: string;
+  site_id: string;
   rated_capacity: string | null;
   code: string;
   name: string;
@@ -31,7 +32,7 @@ export interface MachineLite {
 
 export async function scopedMachineOr404(machineId: string, orgId: string | null): Promise<MachineLite> {
   const rows = await db.sql<MachineLite>`
-    SELECT id, organization_id, machine_type_id, rated_capacity, code, name, is_demo FROM machines WHERE id = ${machineId} AND deleted_at IS NULL
+    SELECT id, organization_id, machine_type_id, site_id, rated_capacity, code, name, is_demo FROM machines WHERE id = ${machineId} AND deleted_at IS NULL
   `;
   const m = rows[0];
   if (!m) throw new ApiError(404, "NOT_FOUND", "Machine not found");

@@ -9,6 +9,20 @@ const SUFFICIENCY_COLOR: Record<string, { bg: string; fg: string }> = {
   LIMITED: { bg: "#fffbeb", fg: "#92400e" },
   INSUFFICIENT: { bg: "#fef2f2", fg: "#b91c1c" },
 };
+const STATUS_COLOR: Record<string, { bg: string; fg: string }> = {
+  EXCELLENT: { bg: "#ecfdf5", fg: "#047857" },
+  GOOD: { bg: "#eff6ff", fg: "#1d4ed8" },
+  NORMAL: { bg: "#f1f5f9", fg: "#475569" },
+  WARNING: { bg: "#fffbeb", fg: "#92400e" },
+  CRITICAL: { bg: "#fef2f2", fg: "#b91c1c" },
+  NO_TARGET: { bg: "#f8fafc", fg: "#94a3b8" },
+  NO_DATA: { bg: "#f8fafc", fg: "#94a3b8" },
+};
+
+function StatusBadge({ value }: { value: string }) {
+  const c = STATUS_COLOR[value] ?? { bg: "#f1f5f9", fg: "#64748b" };
+  return <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: c.bg, color: c.fg }}>{value}</span>;
+}
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
@@ -153,12 +167,12 @@ export default function AnalyticsPage() {
         )}
       </Section>
 
-      <Section title="Gap" subtitle="Actual vs. a real target you supply -- this platform has no ported Targets module, so a target is never assumed.">
+      <Section title="Gap" subtitle="Actual vs. target. Leave the override blank to auto-resolve a configured target (Targets page); fill it in to test a hypothetical target instead -- an explicit value here always wins.">
         <div style={{ display: "flex", gap: 8, marginBottom: 12, alignItems: "center" }}>
-          <input placeholder="target value" value={targetValue} onChange={(e) => setTargetValue(e.target.value)} style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 120 }} />
+          <input placeholder="target value (optional override)" value={targetValue} onChange={(e) => setTargetValue(e.target.value)} style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 180 }} />
           <button
-            onClick={() => run("gap", () => api.runGap(machineId, { ...common, target_value: Number(targetValue) }))}
-            disabled={busy === "gap" || !machineId || targetValue === ""}
+            onClick={() => run("gap", () => api.runGap(machineId, { ...common, ...(targetValue !== "" ? { target_value: Number(targetValue) } : {}) }))}
+            disabled={busy === "gap" || !machineId}
             style={{ padding: "6px 12px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13 }}
           >
             {busy === "gap" ? "Running..." : "Run"}
@@ -174,6 +188,11 @@ export default function AnalyticsPage() {
                   <span style={{ fontSize: 14, color: "#64748b", marginLeft: 8 }}>{results.gap.payload.gap_label}</span>
                 </div>
                 <div style={{ fontSize: 12, color: "#64748b" }}>actual vs target: {results.gap.payload.current_value.toFixed(2)} vs {results.gap.payload.target_value}</div>
+                <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 2 }}>
+                  {results.gap.payload.target_source?.kind === "EXPLICIT"
+                    ? "target: explicit override"
+                    : `target: auto-resolved (${results.gap.payload.target_source?.scope_type} scope)${results.gap.payload.target_source?.note ? ` -- ${results.gap.payload.target_source.note}` : ""}`}
+                </div>
               </>
             ) : (
               <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 6 }}>{results.gap.payload.message}</div>
@@ -224,6 +243,49 @@ export default function AnalyticsPage() {
               </>
             ) : (
               <div style={{ fontSize: 13, color: "#94a3b8" }}>{results.benchmark.payload.message}</div>
+            )}
+          </div>
+        )}
+      </Section>
+
+      <Section title="Target Status" subtitle="EXCELLENT/GOOD/NORMAL/WARNING/CRITICAL classification against the resolved target's own configured deviation bands (batch 9) -- never a hardcoded threshold in code. NO_TARGET and NO_DATA are shown honestly, never guessed.">
+        <button onClick={() => run("status", () => api.getKpiStatus(machineId, kpiCode, periodPreset))} disabled={busy === "status" || !machineId} style={{ padding: "6px 12px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13, marginBottom: 12 }}>
+          {busy === "status" ? "Running..." : "Run"}
+        </button>
+        {results.status && (
+          <div>
+            <StatusBadge value={results.status.status} />
+            <div style={{ fontSize: 12, color: "#64748b", marginTop: 8 }}>
+              actual: {results.status.actual !== null ? results.status.actual.toFixed(2) : "--"}
+              {results.status.target && <> vs target: {results.status.target.target_value} ({results.status.target.scope_type.toLowerCase()} scope)</>}
+            </div>
+            {results.status.variance && <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>{results.status.variance.variance_label}</div>}
+            {results.status.target_note && <div style={{ fontSize: 11, color: "#92400e", marginTop: 4 }}>{results.status.target_note}</div>}
+            {!results.status.target && <div style={{ fontSize: 13, color: "#94a3b8", marginTop: 6 }}>No target configured for this machine/KPI -- set one on the Targets page.</div>}
+          </div>
+        )}
+      </Section>
+
+      <Section title="Reference Baseline" subtitle="A locked, manually-saved baseline value (batch 9) -- structurally distinct from the dynamically-computed Baseline card above: that one recomputes from history on every run, this one is a fixed reference you chose and saved once, on the Baselines page.">
+        <button onClick={() => run("status", () => api.getKpiStatus(machineId, kpiCode, periodPreset))} disabled={busy === "status" || !machineId} style={{ padding: "6px 12px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13, marginBottom: 12 }}>
+          {busy === "status" ? "Running..." : "Run"}
+        </button>
+        {results.status && (
+          <div>
+            {results.status.baseline ? (
+              <>
+                <div style={{ fontSize: 22, fontWeight: 700 }}>{results.status.baseline.baseline_value.toFixed(2)}</div>
+                <div style={{ fontSize: 12, color: "#64748b" }}>
+                  method: {results.status.baseline.method}, period {results.status.baseline.period_start} to {results.status.baseline.period_end} (n={results.status.baseline.sample_count})
+                </div>
+                {results.status.baseline_variance_absolute !== null && (
+                  <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>
+                    actual vs this baseline: {results.status.baseline_variance_absolute >= 0 ? "+" : ""}{results.status.baseline_variance_absolute.toFixed(2)}
+                  </div>
+                )}
+              </>
+            ) : (
+              <div style={{ fontSize: 13, color: "#94a3b8" }}>No reference baseline saved yet for this machine/KPI -- save one on the Baselines page.</div>
             )}
           </div>
         )}
