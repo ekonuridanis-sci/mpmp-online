@@ -1171,3 +1171,215 @@ export function reportScheduleOut(s: ReportScheduleRow) {
     is_demo: s.is_demo,
   };
 }
+
+export interface AnalyticsResultRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  result_type: string;
+  kpi_code: string;
+  period_start: string | Date;
+  period_end: string | Date;
+  data_sufficiency: string;
+  payload: unknown;
+  source_reference: unknown;
+  analytics_method_version: string;
+  is_demo: boolean;
+  computed_at: string | Date;
+  computed_by: string | null;
+}
+
+export function analyticsResultOut(r: AnalyticsResultRow) {
+  return {
+    id: r.id,
+    machine_id: r.machine_id,
+    organization_id: r.organization_id,
+    result_type: r.result_type,
+    kpi_code: r.kpi_code,
+    period_start: toDateStr(r.period_start),
+    period_end: toDateStr(r.period_end),
+    data_sufficiency: r.data_sufficiency,
+    payload: r.payload,
+    source_reference: r.source_reference,
+    analytics_method_version: r.analytics_method_version,
+    is_demo: r.is_demo,
+    computed_at: r.computed_at,
+    computed_by: r.computed_by,
+  };
+}
+
+export interface AnalyticsOpportunityRuleRow {
+  id: string;
+  organization_id: string | null;
+  rule_code: string;
+  rule_name: string;
+  description: string | null;
+  kpi_code: string;
+  direction: string;
+  threshold_value: string;
+  min_effect_pct: string;
+  status: string;
+  version: number;
+  previous_version_id: string | null;
+  superseded_by_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function analyticsOpportunityRuleOut(r: AnalyticsOpportunityRuleRow) {
+  return {
+    id: r.id,
+    organization_id: r.organization_id,
+    rule_code: r.rule_code,
+    rule_name: r.rule_name,
+    description: r.description,
+    kpi_code: r.kpi_code,
+    direction: r.direction,
+    threshold_value: Number(r.threshold_value),
+    min_effect_pct: Number(r.min_effect_pct),
+    status: r.status,
+    version: r.version,
+    previous_version_id: r.previous_version_id,
+    superseded_by_id: r.superseded_by_id,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  };
+}
+
+export interface AnalyticsOpportunityRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  opportunity_rule_id: string;
+  kpi_code: string;
+  confidence: string;
+  status: string;
+  details: unknown;
+  detected_at: string | Date;
+  dismissed_at: string | Date | null;
+  dismissed_by: string | null;
+  dismiss_reason: string | null;
+  is_demo: boolean;
+}
+
+export function analyticsOpportunityOut(o: AnalyticsOpportunityRow) {
+  return {
+    id: o.id,
+    machine_id: o.machine_id,
+    organization_id: o.organization_id,
+    opportunity_rule_id: o.opportunity_rule_id,
+    kpi_code: o.kpi_code,
+    confidence: o.confidence,
+    status: o.status,
+    details: o.details,
+    detected_at: o.detected_at,
+    dismissed_at: o.dismissed_at,
+    dismissed_by: o.dismissed_by,
+    dismiss_reason: o.dismiss_reason,
+    is_demo: o.is_demo,
+  };
+}
+
+export interface AnalyticsSavingsRecordRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  opportunity_id: string | null;
+  kpi_code: string;
+  tier: string;
+  estimated_value: string;
+  unit: string;
+  period_start: string | Date;
+  period_end: string | Date;
+  evidence: string | null;
+  verified_at: string | Date | null;
+  verified_by: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function analyticsSavingsRecordOut(s: AnalyticsSavingsRecordRow) {
+  return {
+    id: s.id,
+    machine_id: s.machine_id,
+    organization_id: s.organization_id,
+    opportunity_id: s.opportunity_id,
+    kpi_code: s.kpi_code,
+    tier: s.tier,
+    estimated_value: Number(s.estimated_value),
+    unit: s.unit,
+    period_start: toDateStr(s.period_start),
+    period_end: toDateStr(s.period_end),
+    evidence: s.evidence,
+    verified_at: s.verified_at,
+    verified_by: s.verified_by,
+    is_demo: s.is_demo,
+    created_at: s.created_at,
+  };
+}
+
+export interface AnalyticsOptimizationRecommendationRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  opportunity_id: string | null;
+  title: string;
+  description: string;
+  estimated_impact: unknown;
+  status: string;
+  review_reason: string | null;
+  reviewed_at: string | Date | null;
+  reviewed_by: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function analyticsOptimizationRecommendationOut(r: AnalyticsOptimizationRecommendationRow) {
+  return {
+    id: r.id,
+    machine_id: r.machine_id,
+    organization_id: r.organization_id,
+    opportunity_id: r.opportunity_id,
+    title: r.title,
+    description: r.description,
+    estimated_impact: r.estimated_impact,
+    status: r.status,
+    review_reason: r.review_reason,
+    reviewed_at: r.reviewed_at,
+    reviewed_by: r.reviewed_by,
+    is_demo: r.is_demo,
+    created_at: r.created_at,
+  };
+}
+
+export interface AnalyticsScenarioRow {
+  id: string;
+  machine_id: string;
+  organization_id: string;
+  kpi_code: string;
+  baseline_batch_id: string | null;
+  overrides: unknown;
+  result_status: string;
+  result_value: string | null;
+  trace: unknown;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function analyticsScenarioOut(s: AnalyticsScenarioRow) {
+  return {
+    id: s.id,
+    machine_id: s.machine_id,
+    organization_id: s.organization_id,
+    kpi_code: s.kpi_code,
+    baseline_batch_id: s.baseline_batch_id,
+    overrides: s.overrides,
+    result_status: s.result_status,
+    result_value: s.result_value !== null ? Number(s.result_value) : null,
+    trace: s.trace,
+    is_demo: s.is_demo,
+    created_at: s.created_at,
+  };
+}

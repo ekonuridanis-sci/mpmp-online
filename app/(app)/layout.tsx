@@ -92,6 +92,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/generated-reports", label: "Generated Reports", show: hasPerm("report.read") },
     { href: "/report-schedules", label: "Report Schedules", show: hasPerm("report.schedule") },
   ].filter((n) => n.show);
+  const visibleAnalyticsNav = [
+    { href: "/analytics", label: "Analytics", show: hasPerm("analytics.view") },
+    { href: "/opportunity-rules", label: "Opportunity Rules", show: hasPerm("analytics.view") },
+    { href: "/opportunities", label: "Opportunities", show: hasPerm("analytics.view") },
+    { href: "/what-if", label: "What-If", show: hasPerm("analytics.view") },
+  ].filter((n) => n.show);
 
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
@@ -121,6 +127,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
               <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Reporting</div>
               {visibleReportingNav.map((n) => (
+                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
+              ))}
+            </div>
+          )}
+          {visibleAnalyticsNav.length > 0 && (
+            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
+              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Analytics</div>
+              {visibleAnalyticsNav.map((n) => (
                 <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
               ))}
             </div>

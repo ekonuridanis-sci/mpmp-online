@@ -312,6 +312,53 @@ export const api = {
     request<any>(`/report-schedules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
   deleteReportSchedule: (id: string) => request<void>(`/report-schedules/${id}`, { method: "DELETE" }),
   runReportScheduleNow: (id: string) => request<any>(`/report-schedules/${id}/run-now`, { method: "POST" }),
+
+  // Analytics & Performance Optimization (batch 8)
+  runBaseline: (machineId: string, data: { kpi_code: string; period_preset: string; method?: string }) =>
+    request<any>(`/analytics/machines/${machineId}/baseline`, { method: "POST", body: JSON.stringify(data) }),
+  runChange: (machineId: string, data: { kpi_code: string; period_preset: string }) =>
+    request<any>(`/analytics/machines/${machineId}/change`, { method: "POST", body: JSON.stringify(data) }),
+  runDeviation: (machineId: string, data: { kpi_code: string; period_preset: string; baseline_period_preset?: string }) =>
+    request<any>(`/analytics/machines/${machineId}/deviation`, { method: "POST", body: JSON.stringify(data) }),
+  runGap: (machineId: string, data: { kpi_code: string; period_preset: string; target_value: number }) =>
+    request<any>(`/analytics/machines/${machineId}/gap`, { method: "POST", body: JSON.stringify(data) }),
+  runTrend: (machineId: string, data: { kpi_code: string; period_preset: string }) =>
+    request<any>(`/analytics/machines/${machineId}/trend`, { method: "POST", body: JSON.stringify(data) }),
+  runDegradation: (machineId: string, data: { kpi_code: string; period_preset: string }) =>
+    request<any>(`/analytics/machines/${machineId}/degradation`, { method: "POST", body: JSON.stringify(data) }),
+  runBenchmark: (machineId: string, data: { kpi_code: string; period_preset: string }) =>
+    request<any>(`/analytics/machines/${machineId}/benchmark`, { method: "POST", body: JSON.stringify(data) }),
+  listAnalyticsResults: (machineId: string, resultType?: string) =>
+    request<any[]>(`/analytics/machines/${machineId}/results${resultType ? `?result_type=${resultType}` : ""}`),
+
+  listOpportunityRules: () => request<any[]>("/analytics/opportunity-rules"),
+  createOpportunityRule: (data: {
+    rule_code: string; rule_name: string; description?: string; kpi_code: string; direction: string; threshold_value: number; min_effect_pct?: number; organization_id?: string;
+  }) => request<any>("/analytics/opportunity-rules", { method: "POST", body: JSON.stringify(data) }),
+  updateOpportunityRule: (id: string, data: { rule_name?: string; description?: string; kpi_code?: string; direction?: string; threshold_value?: number; min_effect_pct?: number }) =>
+    request<any>(`/analytics/opportunity-rules/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  setOpportunityRuleEnabled: (id: string, enabled: boolean) =>
+    request<any>(`/analytics/opportunity-rules/${id}/enabled`, { method: "POST", body: JSON.stringify({ enabled }) }),
+
+  listOpportunities: (machineId: string) => request<any[]>(`/analytics/machines/${machineId}/opportunities`),
+  detectOpportunities: (machineId: string) => request<any>(`/analytics/machines/${machineId}/opportunities/detect`, { method: "POST" }),
+  dismissOpportunity: (id: string, reason?: string) => request<any>(`/analytics/opportunities/${id}/dismiss`, { method: "POST", body: JSON.stringify({ reason }) }),
+
+  listSavingsRecords: (machineId: string) => request<any[]>(`/analytics/machines/${machineId}/savings`),
+  createSavingsRecord: (machineId: string, data: { opportunity_id?: string; kpi_code: string; tier: string; estimated_value: number; unit: string; period_preset: string }) =>
+    request<any>(`/analytics/machines/${machineId}/savings`, { method: "POST", body: JSON.stringify(data) }),
+  verifySavingsRecord: (id: string, evidence: string) => request<any>(`/analytics/savings/${id}/verify`, { method: "POST", body: JSON.stringify({ evidence }) }),
+
+  listRecommendations: (machineId: string) => request<any[]>(`/analytics/machines/${machineId}/recommendations`),
+  createRecommendation: (machineId: string, data: { opportunity_id?: string; title: string; description: string; estimated_impact?: Record<string, unknown> }) =>
+    request<any>(`/analytics/machines/${machineId}/recommendations`, { method: "POST", body: JSON.stringify(data) }),
+  approveAnalyticsRecommendation: (id: string) => request<any>(`/analytics/recommendations/${id}/approve`, { method: "POST" }),
+  rejectAnalyticsRecommendation: (id: string, reason: string) => request<any>(`/analytics/recommendations/${id}/reject`, { method: "POST", body: JSON.stringify({ reason }) }),
+
+  listScenarios: (machineId: string) => request<any[]>(`/analytics/machines/${machineId}/what-if`),
+  runWhatIf: (machineId: string, data: { kpi_code: string; overrides: Record<string, number> }) =>
+    request<any>(`/analytics/machines/${machineId}/what-if`, { method: "POST", body: JSON.stringify(data) }),
+
   uploadBoilerDaily: async (file: File) => {
     const form = new FormData();
     form.append("file", file);
