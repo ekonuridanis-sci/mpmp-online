@@ -77,6 +77,19 @@ export default function GeneratedReportsPage() {
     load();
   }
 
+  function download(id: string, format: "XLSX" | "CSV", reportType: string) {
+    fetch(api.downloadReportUrl(id, format), { headers: api.authHeaders() })
+      .then((r) => r.blob())
+      .then((blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${reportType}_${id.slice(0, 8)}.${format.toLowerCase()}`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+  }
+
   const machineLabel = (id: string | null) => {
     if (!id) return "-- organization --";
     const m = machines.find((m) => m.id === id);
@@ -184,8 +197,8 @@ export default function GeneratedReportsPage() {
                                   </div>
                                 ))}
                               </div>
-                              <a href={api.downloadReportUrl(a.id, "XLSX")} style={{ fontSize: 12, color: "#2563eb", marginRight: 16 }}>Download .xlsx</a>
-                              <a href={api.downloadReportUrl(a.id, "CSV")} style={{ fontSize: 12, color: "#2563eb" }}>Download .csv</a>
+                              <button onClick={() => download(a.id, "XLSX", a.report_type)} style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: "#2563eb", marginRight: 16, cursor: "pointer", textDecoration: "underline" }}>Download .xlsx</button>
+                              <button onClick={() => download(a.id, "CSV", a.report_type)} style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: "#2563eb", cursor: "pointer", textDecoration: "underline" }}>Download .csv</button>
                             </>
                           )}
                         </td>
