@@ -113,6 +113,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const visibleCommandCenterNav = [
     { href: "/command-center", label: "Overview & Health", show: hasPerm("command_center.view") },
     { href: "/command-center/issues", label: "Operational Issues", show: hasPerm("command_center.view") },
+    { href: "/decision-cases", label: "Decision Cases", show: hasPerm("command_center.view") },
   ].filter((n) => n.show);
 
   return (

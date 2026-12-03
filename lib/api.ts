@@ -507,4 +507,35 @@ export const api = {
   prioritizeOperationalIssue: (id: string) => request<any>(`/command-center/issues/${id}/prioritize`, { method: "POST" }),
   runPriorityEngine: (machine_id?: string) =>
     request<{ processed: number }>("/command-center/priority/run", { method: "POST", body: JSON.stringify(machine_id ? { machine_id } : {}) }),
+
+  listDecisionCases: (params: { machine_id?: string; status?: string; operational_issue_id?: string } = {}) => {
+    const q = new URLSearchParams();
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== "") q.set(k, String(v)); });
+    const qs = q.toString();
+    return request<any[]>(`/decision-cases${qs ? `?${qs}` : ""}`);
+  },
+  createDecisionCase: (data: { machine_id?: string; operational_issue_id?: string; title: string; description?: string }) =>
+    request<any>("/decision-cases", { method: "POST", body: JSON.stringify(data) }),
+  getDecisionCase: (id: string) => request<any>(`/decision-cases/${id}`),
+  updateDecisionCase: (id: string, data: { title?: string; description?: string | null }) =>
+    request<any>(`/decision-cases/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
+  addDecisionEvidence: (id: string, data: { evidence_type: string; source_id?: string; summary: string }) =>
+    request<any>(`/decision-cases/${id}/evidence`, { method: "POST", body: JSON.stringify(data) }),
+  addDecisionOption: (id: string, data: { title: string; description?: string; action_type: string; estimated_cost?: number; estimated_duration_hours?: number; pros?: string[]; cons?: string[] }) =>
+    request<any>(`/decision-cases/${id}/options`, { method: "POST", body: JSON.stringify(data) }),
+  updateDecisionOption: (id: string, optionId: string, data: Record<string, unknown>) =>
+    request<any>(`/decision-cases/${id}/options/${optionId}`, { method: "PATCH", body: JSON.stringify(data) }),
+  simulateDecisionOption: (id: string, optionId: string, data: { kpi_code: string; overrides?: Record<string, number>; is_estimate_only?: boolean; baseline_value?: number; hypothetical_value?: number; notes?: string }) =>
+    request<any>(`/decision-cases/${id}/options/${optionId}/simulate`, { method: "POST", body: JSON.stringify(data) }),
+  getDecisionTradeoff: (id: string) => request<any[]>(`/decision-cases/${id}/tradeoff`),
+  getDecisionRecommendations: (id: string) => request<any[]>(`/decision-cases/${id}/recommendations`),
+  submitDecisionCase: (id: string) => request<any>(`/decision-cases/${id}/submit`, { method: "POST" }),
+  decideDecisionCase: (id: string, data: { action: string; selected_option_id?: string; superseded_by_case_id?: string; notes?: string }) =>
+    request<any>(`/decision-cases/${id}/decide`, { method: "POST", body: JSON.stringify(data) }),
+  getDecisionTimeline: (id: string) => request<{ status_history: any[]; approvals: any[] }>(`/decision-cases/${id}/timeline`),
+  createDecisionAction: (id: string, notes?: string) =>
+    request<any>(`/decision-cases/${id}/actions`, { method: "POST", body: JSON.stringify(notes ? { notes } : {}) }),
+  updateDecisionActionStatus: (id: string, actionId: string, status: string) =>
+    request<any>(`/decision-cases/${id}/actions/${actionId}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
+  closeDecisionCase: (id: string) => request<any>(`/decision-cases/${id}/close`, { method: "POST" }),
 };

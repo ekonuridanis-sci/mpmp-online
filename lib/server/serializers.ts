@@ -1848,3 +1848,201 @@ export function operationalIssueStatusHistoryOut(h: OperationalIssueStatusHistor
     changed_at: h.changed_at,
   };
 }
+
+// ---- Decision Support (batch 13, STEP17 Phase B equivalent) ----
+
+export interface DecisionCaseRow {
+  id: string;
+  organization_id: string;
+  machine_id: string;
+  operational_issue_id: string | null;
+  title: string;
+  description: string | null;
+  status: string;
+  selected_option_id: string | null;
+  decided_at: string | Date | null;
+  decided_by: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+  updated_by: string | null;
+}
+
+export function decisionCaseOut(c: DecisionCaseRow) {
+  return {
+    id: c.id,
+    organization_id: c.organization_id,
+    machine_id: c.machine_id,
+    operational_issue_id: c.operational_issue_id,
+    title: c.title,
+    description: c.description,
+    status: c.status,
+    selected_option_id: c.selected_option_id,
+    decided_at: c.decided_at,
+    decided_by: c.decided_by,
+    is_demo: c.is_demo,
+    created_at: c.created_at,
+    updated_at: c.updated_at,
+    created_by: c.created_by,
+  };
+}
+
+export interface DecisionCaseStatusHistoryRow {
+  id: string;
+  case_id: string;
+  from_status: string | null;
+  to_status: string;
+  note: string | null;
+  changed_by: string | null;
+  changed_at: string | Date;
+}
+
+export function decisionCaseStatusHistoryOut(h: DecisionCaseStatusHistoryRow) {
+  return {
+    id: h.id,
+    case_id: h.case_id,
+    from_status: h.from_status,
+    to_status: h.to_status,
+    note: h.note,
+    changed_by: h.changed_by,
+    changed_at: h.changed_at,
+  };
+}
+
+export interface DecisionEvidenceRow {
+  id: string;
+  case_id: string;
+  evidence_type: string;
+  source_id: string | null;
+  summary: string;
+  added_at: string | Date;
+  added_by: string | null;
+}
+
+export function decisionEvidenceOut(e: DecisionEvidenceRow) {
+  return {
+    id: e.id,
+    case_id: e.case_id,
+    evidence_type: e.evidence_type,
+    source_id: e.source_id,
+    summary: e.summary,
+    added_at: e.added_at,
+    added_by: e.added_by,
+  };
+}
+
+export interface DecisionOptionRow {
+  id: string;
+  case_id: string;
+  title: string;
+  description: string | null;
+  action_type: string;
+  estimated_cost: string | number | null;
+  estimated_duration_hours: string | number | null;
+  pros: unknown;
+  cons: unknown;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+}
+
+export function decisionOptionOut(o: DecisionOptionRow) {
+  return {
+    id: o.id,
+    case_id: o.case_id,
+    title: o.title,
+    description: o.description,
+    action_type: o.action_type,
+    estimated_cost: o.estimated_cost !== null ? Number(o.estimated_cost) : null,
+    estimated_duration_hours: o.estimated_duration_hours !== null ? Number(o.estimated_duration_hours) : null,
+    pros: o.pros ?? [],
+    cons: o.cons ?? [],
+    is_demo: o.is_demo,
+    created_at: o.created_at,
+    updated_at: o.updated_at,
+  };
+}
+
+export interface DecisionSimulationRow {
+  id: string;
+  option_id: string;
+  analytics_scenario_id: string | null;
+  kpi_code: string;
+  is_estimate_only: boolean;
+  baseline_value: string | number | null;
+  hypothetical_value: string | number | null;
+  delta: string | number | null;
+  notes: string | null;
+  created_at: string | Date;
+  created_by: string | null;
+}
+
+export function decisionSimulationOut(s: DecisionSimulationRow) {
+  return {
+    id: s.id,
+    option_id: s.option_id,
+    analytics_scenario_id: s.analytics_scenario_id,
+    kpi_code: s.kpi_code,
+    is_estimate_only: s.is_estimate_only,
+    baseline_value: s.baseline_value !== null ? Number(s.baseline_value) : null,
+    hypothetical_value: s.hypothetical_value !== null ? Number(s.hypothetical_value) : null,
+    delta: s.delta !== null ? Number(s.delta) : null,
+    notes: s.notes,
+    created_at: s.created_at,
+  };
+}
+
+export interface DecisionApprovalRow {
+  id: string;
+  case_id: string;
+  action: string;
+  selected_option_id: string | null;
+  superseded_by_case_id: string | null;
+  notes: string | null;
+  decided_by: string;
+  decided_at: string | Date;
+}
+
+export function decisionApprovalOut(a: DecisionApprovalRow) {
+  return {
+    id: a.id,
+    case_id: a.case_id,
+    action: a.action,
+    selected_option_id: a.selected_option_id,
+    superseded_by_case_id: a.superseded_by_case_id,
+    notes: a.notes,
+    decided_by: a.decided_by,
+    decided_at: a.decided_at,
+  };
+}
+
+export interface DecisionActionRow {
+  id: string;
+  case_id: string;
+  option_id: string;
+  action_type: string;
+  status: string;
+  work_order_id: string | null;
+  maintenance_request_id: string | null;
+  notes: string | null;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+}
+
+export function decisionActionOut(a: DecisionActionRow) {
+  return {
+    id: a.id,
+    case_id: a.case_id,
+    option_id: a.option_id,
+    action_type: a.action_type,
+    status: a.status,
+    work_order_id: a.work_order_id,
+    maintenance_request_id: a.maintenance_request_id,
+    notes: a.notes,
+    created_at: a.created_at,
+    updated_at: a.updated_at,
+  };
+}
