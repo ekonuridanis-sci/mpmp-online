@@ -179,8 +179,47 @@ export async function computeEffectivenessImpacts(
     message: `Work orders + maintenance requests opened on this machine: ${beforeCount} before vs ${afterCount} after (real counts, not estimated).`,
   };
 
-  const energy_impact: ImpactValue = { ...NOT_AVAILABLE, message: "ENERGY COST IMPACT NOT AVAILABLE: no fuel/energy price master data exists in this checkout yet." };
-  const emission_impact: ImpactValue = { ...NOT_AVAILABLE, message: "EMISSION IMPACT NOT AVAILABLE: no emission factor master data exists in this checkout yet." };
+  // energy_impact/emission_impact (batch 14, migration
+  // 20261203180000_add_fuel_energy_pricing_emission_admin.sql deviation
+  // #7): now real, using the same before/after-average pattern as
+  // production_impact above. emission_impact reads the EMISSION_CO2E KPI
+  // (genuinely computed by the pre-existing emission_v1.ts engine once an
+  // emission factor is configured for the fuel type used -- exactly the
+  // administration gap that migration closes). energy_impact reads
+  // BOILER_FUEL_ENERGY_INPUT (GJ) -- an energy QUANTITY delta, not yet a
+  // currency COST delta, since a true cost delta requires resolving which
+  // fuel type was used in each historical batch and matching it to the
+  // fuel_prices row effective on that batch's date, which is additional
+  // complexity deliberately deferred (see that migration's header).
+  const energyBefore = await fetchKpiSeries(machineId, "BOILER_FUEL_ENERGY_INPUT", beforeStart, beforeEnd);
+  const energyAfter = await fetchKpiSeries(machineId, "BOILER_FUEL_ENERGY_INPUT", afterStart, afterEnd);
+  let energy_impact: ImpactValue;
+  if (energyBefore.length === 0 || energyAfter.length === 0) {
+    energy_impact = { ...NOT_AVAILABLE, message: "No calculated BOILER_FUEL_ENERGY_INPUT values in one or both windows. This is an energy-quantity (GJ) comparison, not a currency cost -- see the fuel/energy pricing master data for cost reporting." };
+  } else {
+    const beforeAvg = energyBefore.reduce((s, p) => s + p.value, 0) / energyBefore.length;
+    const afterAvg = energyAfter.reduce((s, p) => s + p.value, 0) / energyAfter.length;
+    energy_impact = {
+      available: true,
+      value: Number((afterAvg - beforeAvg).toFixed(4)),
+      message: `Average BOILER_FUEL_ENERGY_INPUT changed from ${beforeAvg.toFixed(2)} to ${afterAvg.toFixed(2)} GJ. This is an energy quantity, not a currency cost.`,
+    };
+  }
+
+  const emissionBefore = await fetchKpiSeries(machineId, "EMISSION_CO2E", beforeStart, beforeEnd);
+  const emissionAfter = await fetchKpiSeries(machineId, "EMISSION_CO2E", afterStart, afterEnd);
+  let emission_impact: ImpactValue;
+  if (emissionBefore.length === 0 || emissionAfter.length === 0) {
+    emission_impact = { ...NOT_AVAILABLE, message: "No calculated EMISSION_CO2E values in one or both windows -- either no emission factor is configured for the fuel type used, or the batch did not record a Fuel Type input." };
+  } else {
+    const beforeAvg = emissionBefore.reduce((s, p) => s + p.value, 0) / emissionBefore.length;
+    const afterAvg = emissionAfter.reduce((s, p) => s + p.value, 0) / emissionAfter.length;
+    emission_impact = {
+      available: true,
+      value: Number((afterAvg - beforeAvg).toFixed(4)),
+      message: `Average EMISSION_CO2E changed from ${beforeAvg.toFixed(2)} to ${afterAvg.toFixed(2)} kg CO2e.`,
+    };
+  }
 
   return { production_impact, maintenance_impact, energy_impact, emission_impact };
 }

@@ -73,6 +73,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/areas", label: "Areas", show: hasPerm("area.read") },
     { href: "/assets", label: "Assets", show: hasPerm("asset.read") },
     { href: "/fuel", label: "Fuel Catalogue", show: hasPerm("fuel.read") },
+    { href: "/emission-factors", label: "Emission Factors", show: hasPerm("fuel.read") },
     { href: "/spare-parts", label: "Spare Parts", show: hasPerm("maintenance.read") },
     { href: "/technicians", label: "Technicians", show: hasPerm("maintenance.read") },
     { href: "/data-sources", label: "Data Sources & Tags", show: hasPerm("integration.read") },

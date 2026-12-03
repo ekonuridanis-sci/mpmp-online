@@ -564,4 +564,28 @@ export const api = {
   runInsightGeneration: () => request<{ new_insights: number }>("/command-center/insights/run", { method: "POST" }),
 
   listDecisionKnowledge: () => request<any[]>("/command-center/knowledge"),
+
+  // Fuel & Energy Pricing + Emission Factor Administration (batch 14)
+  listFuelPrices: (fuelTypeId: string) => request<any[]>(`/fuel-types/${fuelTypeId}/prices`),
+  createFuelPrice: (fuelTypeId: string, data: { price: number; currency: string; unit: string; source: string; effective_date: string }) =>
+    request<any>(`/fuel-types/${fuelTypeId}/prices`, { method: "POST", body: JSON.stringify(data) }),
+
+  listEnergyPrices: () => request<any[]>("/energy-prices"),
+  createEnergyPrice: (data: { price: number; currency: string; unit: string; source: string; effective_date: string }) =>
+    request<any>("/energy-prices", { method: "POST", body: JSON.stringify(data) }),
+
+  listGwpFactors: () => request<any[]>("/gwp-factors"),
+
+  listEmissionFactors: () => request<any[]>("/emission-factors"),
+  createEmissionFactor: (data: {
+    fuel_type_id: string;
+    fuel_name?: string;
+    co2_kg_per_gj: number;
+    ch4_kg_per_gj: number;
+    n2o_kg_per_gj: number;
+    gwp_ch4: number;
+    gwp_n2o: number;
+  }) => request<any>("/emission-factors", { method: "POST", body: JSON.stringify(data) }),
+  updateEmissionFactor: (id: string, data: Partial<{ fuel_name: string; co2_kg_per_gj: number; ch4_kg_per_gj: number; n2o_kg_per_gj: number; gwp_ch4: number; gwp_n2o: number; is_active: boolean }>) =>
+    request<any>(`/emission-factors/${id}`, { method: "PATCH", body: JSON.stringify(data) }),
 };

@@ -2311,3 +2311,130 @@ export function operationalInsightOut(i: OperationalInsightRow) {
     created_at: i.created_at,
   };
 }
+
+// Fuel & Energy Pricing + Emission Factor Administration (batch 14) --
+// see db/migrations/20261203180000_add_fuel_energy_pricing_emission_admin.sql
+// for the full disclosed-deviations header this batch follows.
+export interface FuelPriceRow {
+  id: string;
+  fuel_type_id: string;
+  organization_id: string | null;
+  price: string | number;
+  currency: string;
+  unit: string;
+  source: string;
+  source_reference: string | null;
+  effective_date: string | Date;
+  expiry_date: string | Date | null;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function fuelPriceOut(p: FuelPriceRow) {
+  return {
+    id: p.id,
+    fuel_type_id: p.fuel_type_id,
+    organization_id: p.organization_id,
+    price: typeof p.price === "string" ? parseFloat(p.price) : p.price,
+    currency: p.currency,
+    unit: p.unit,
+    source: p.source,
+    source_reference: p.source_reference,
+    effective_date: toDateStr(p.effective_date),
+    expiry_date: p.expiry_date ? toDateStr(p.expiry_date) : null,
+    is_active: p.is_active,
+    is_demo: p.is_demo,
+    created_at: p.created_at,
+  };
+}
+
+export interface EnergyPriceRow {
+  id: string;
+  organization_id: string | null;
+  energy_type: string;
+  price: string | number;
+  currency: string;
+  unit: string;
+  source: string;
+  source_reference: string | null;
+  effective_date: string | Date;
+  expiry_date: string | Date | null;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function energyPriceOut(p: EnergyPriceRow) {
+  return {
+    id: p.id,
+    organization_id: p.organization_id,
+    energy_type: p.energy_type,
+    price: typeof p.price === "string" ? parseFloat(p.price) : p.price,
+    currency: p.currency,
+    unit: p.unit,
+    source: p.source,
+    source_reference: p.source_reference,
+    effective_date: toDateStr(p.effective_date),
+    expiry_date: p.expiry_date ? toDateStr(p.expiry_date) : null,
+    is_active: p.is_active,
+    is_demo: p.is_demo,
+    created_at: p.created_at,
+  };
+}
+
+export interface GwpFactorRow {
+  id: string;
+  gas: string;
+  gwp_version: string;
+  value: string | number;
+  source: string;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function gwpFactorOut(g: GwpFactorRow) {
+  return {
+    id: g.id,
+    gas: g.gas,
+    gwp_version: g.gwp_version,
+    value: typeof g.value === "string" ? parseFloat(g.value) : g.value,
+    source: g.source,
+    is_demo: g.is_demo,
+    created_at: g.created_at,
+  };
+}
+
+export interface EmissionFactorRow {
+  id: string;
+  fuel_type_code: number;
+  fuel_type_id: string | null;
+  organization_id: string | null;
+  fuel_name: string;
+  co2_kg_per_gj: string | number;
+  ch4_kg_per_gj: string | number;
+  n2o_kg_per_gj: string | number;
+  gwp_ch4: string | number;
+  gwp_n2o: string | number;
+  is_active: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function emissionFactorOut(e: EmissionFactorRow) {
+  return {
+    id: e.id,
+    fuel_type_code: e.fuel_type_code,
+    fuel_type_id: e.fuel_type_id,
+    organization_id: e.organization_id,
+    fuel_name: e.fuel_name,
+    co2_kg_per_gj: typeof e.co2_kg_per_gj === "string" ? parseFloat(e.co2_kg_per_gj) : e.co2_kg_per_gj,
+    ch4_kg_per_gj: typeof e.ch4_kg_per_gj === "string" ? parseFloat(e.ch4_kg_per_gj) : e.ch4_kg_per_gj,
+    n2o_kg_per_gj: typeof e.n2o_kg_per_gj === "string" ? parseFloat(e.n2o_kg_per_gj) : e.n2o_kg_per_gj,
+    gwp_ch4: typeof e.gwp_ch4 === "string" ? parseFloat(e.gwp_ch4) : e.gwp_ch4,
+    gwp_n2o: typeof e.gwp_n2o === "string" ? parseFloat(e.gwp_n2o) : e.gwp_n2o,
+    is_active: e.is_active,
+    is_demo: e.is_demo,
+    created_at: e.created_at,
+  };
+}

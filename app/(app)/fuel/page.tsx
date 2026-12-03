@@ -10,6 +10,10 @@ export default function FuelPage() {
   const [name, setName] = useState("");
   const [properties, setProperties] = useState<Record<string, any[]>>({});
   const [propForm, setPropForm] = useState<Record<string, { propertyType: string; value: string; unit: string; source: string }>>({});
+  const [prices, setPrices] = useState<Record<string, any[]>>({});
+  const [priceForm, setPriceForm] = useState<Record<string, { price: string; currency: string; unit: string; source: string }>>({});
+  const [energyPrices, setEnergyPrices] = useState<any[]>([]);
+  const [energyPriceForm, setEnergyPriceForm] = useState({ price: "", currency: "IDR", unit: "kWh", source: "" });
   const [error, setError] = useState<string | null>(null);
 
   function load() {
@@ -17,13 +21,61 @@ export default function FuelPage() {
       .listFuelTypes()
       .then(async (types) => {
         setFuelTypes(types);
-        const entries = await Promise.all(types.map(async (t: any) => [t.id, await api.listFuelProperties(t.id)] as const));
-        setProperties(Object.fromEntries(entries));
+        const propEntries = await Promise.all(types.map(async (t: any) => [t.id, await api.listFuelProperties(t.id)] as const));
+        setProperties(Object.fromEntries(propEntries));
+        const priceEntries = await Promise.all(types.map(async (t: any) => [t.id, await api.listFuelPrices(t.id)] as const));
+        setPrices(Object.fromEntries(priceEntries));
       })
       .catch((e) => setError(e.message));
+    api.listEnergyPrices().then(setEnergyPrices).catch((e) => setError(e.message));
   }
 
   useEffect(load, []);
+
+  function priceFormFor(id: string) {
+    return priceForm[id] ?? { price: "", currency: "IDR", unit: "per kg", source: "" };
+  }
+
+  function updatePriceForm(id: string, patch: Partial<{ price: string; currency: string; unit: string; source: string }>) {
+    setPriceForm((m) => ({ ...m, [id]: { ...priceFormFor(id), ...patch } }));
+  }
+
+  async function addPrice(fuelTypeId: string) {
+    const f = priceFormFor(fuelTypeId);
+    if (!f.price || !f.source) return;
+    setError(null);
+    try {
+      await api.createFuelPrice(fuelTypeId, {
+        price: Number(f.price),
+        currency: f.currency,
+        unit: f.unit,
+        source: f.source,
+        effective_date: new Date().toISOString().slice(0, 10),
+      });
+      setPriceForm((m) => ({ ...m, [fuelTypeId]: { price: "", currency: f.currency, unit: f.unit, source: "" } }));
+      load();
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
+
+  async function addEnergyPrice() {
+    if (!energyPriceForm.price || !energyPriceForm.source) return;
+    setError(null);
+    try {
+      await api.createEnergyPrice({
+        price: Number(energyPriceForm.price),
+        currency: energyPriceForm.currency,
+        unit: energyPriceForm.unit,
+        source: energyPriceForm.source,
+        effective_date: new Date().toISOString().slice(0, 10),
+      });
+      setEnergyPriceForm({ price: "", currency: energyPriceForm.currency, unit: energyPriceForm.unit, source: "" });
+      load();
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
 
   async function createFuelType() {
     setError(null);
@@ -70,6 +122,40 @@ export default function FuelPage() {
       <p style={{ color: "#64748b", fontSize: 13, marginBottom: 20, maxWidth: 640 }}>
         No heating value ships baked into the platform -- every NCV/GCV/density figure below must be entered with its own source and effective date.
       </p>
+
+      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 24 }}>
+        <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Electricity price (energy price)</h2>
+        <p style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
+          Organization-wide tariff, versioned by effective date -- same discipline as fuel heating values: no default ships baked in.
+        </p>
+        {energyPrices.length > 0 && (
+          <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 10 }}>
+            <tbody>
+              {energyPrices.map((p) => (
+                <tr key={p.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+                  <td style={{ padding: 8, fontSize: 13, fontFamily: "monospace" }}>{p.price} {p.currency} / {p.unit}</td>
+                  <td style={{ padding: 8, fontSize: 13 }}>{p.source}</td>
+                  <td style={{ padding: 8, fontSize: 13 }}>{p.effective_date}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <div style={{ display: "flex", gap: 6, alignItems: "flex-end" }}>
+          <input type="number" step="any" placeholder="Price" value={energyPriceForm.price} onChange={(e) => setEnergyPriceForm((f) => ({ ...f, price: e.target.value }))}
+            style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 100 }} />
+          <input placeholder="Currency" value={energyPriceForm.currency} onChange={(e) => setEnergyPriceForm((f) => ({ ...f, currency: e.target.value }))}
+            style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 80 }} />
+          <input placeholder="Unit" value={energyPriceForm.unit} onChange={(e) => setEnergyPriceForm((f) => ({ ...f, unit: e.target.value }))}
+            style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 80 }} />
+          <input placeholder="Source (required)" value={energyPriceForm.source} onChange={(e) => setEnergyPriceForm((f) => ({ ...f, source: e.target.value }))}
+            style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 180 }} />
+          <button onClick={addEnergyPrice} style={{ background: "#0f172a", color: "#fff", border: "none", borderRadius: 4, padding: "6px 10px", cursor: "pointer", fontSize: 12 }}>
+            Add price
+          </button>
+        </div>
+        {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+      </div>
 
       <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 24 }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>New fuel type</h2>
@@ -136,6 +222,35 @@ export default function FuelPage() {
               style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 180 }} />
             <button onClick={() => addProperty(t.id)} style={{ background: "#0f172a", color: "#fff", border: "none", borderRadius: 4, padding: "6px 10px", cursor: "pointer", fontSize: 12 }}>
               Add property
+            </button>
+          </div>
+
+          <div style={{ fontSize: 13, fontWeight: 600, marginTop: 16, marginBottom: 6, color: "#334155" }}>Prices</div>
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <tbody>
+              {(prices[t.id] ?? []).map((p) => (
+                <tr key={p.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+                  <td style={{ padding: 8, fontSize: 13, fontFamily: "monospace" }}>{p.price} {p.currency} / {p.unit}</td>
+                  <td style={{ padding: 8, fontSize: 13 }}>{p.source}</td>
+                  <td style={{ padding: 8, fontSize: 13 }}>{p.effective_date}</td>
+                </tr>
+              ))}
+              {(prices[t.id] ?? []).length === 0 && (
+                <tr><td colSpan={3} style={{ padding: 8, fontSize: 13, color: "#94a3b8" }}>No prices entered yet.</td></tr>
+              )}
+            </tbody>
+          </table>
+          <div style={{ display: "flex", gap: 6, marginTop: 10, alignItems: "flex-end" }}>
+            <input type="number" step="any" placeholder="Price" value={priceFormFor(t.id).price} onChange={(e) => updatePriceForm(t.id, { price: e.target.value })}
+              style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 90 }} />
+            <input placeholder="Currency" value={priceFormFor(t.id).currency} onChange={(e) => updatePriceForm(t.id, { currency: e.target.value })}
+              style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 70 }} />
+            <input placeholder="Unit" value={priceFormFor(t.id).unit} onChange={(e) => updatePriceForm(t.id, { unit: e.target.value })}
+              style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 90 }} />
+            <input placeholder="Source (required)" value={priceFormFor(t.id).source} onChange={(e) => updatePriceForm(t.id, { source: e.target.value })}
+              style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13, width: 180 }} />
+            <button onClick={() => addPrice(t.id)} style={{ background: "#0f172a", color: "#fff", border: "none", borderRadius: 4, padding: "6px 10px", cursor: "pointer", fontSize: 12 }}>
+              Add price
             </button>
           </div>
         </div>
