@@ -366,13 +366,24 @@ async function maintenanceBacklogComponent(machine: MachineLite): Promise<Health
   };
 }
 
+const DEFAULT_HEALTH_WEIGHTS: HealthWeights = { kpi_performance: 0.2, alerts: 0.2, diagnostics: 0.2, data_quality: 0.2, maintenance_backlog: 0.2 };
+
+// A plain object, not an array and not a bare scalar/string. Guards against
+// a jsonb column that (through some earlier bug, or a hand-edited row) ended
+// up holding something other than a real weights object -- see the comment
+// below for why this matters here specifically.
+function isValidWeights(value: unknown): value is HealthWeights {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
 export async function getHealthWeights(orgId: string | null): Promise<HealthWeights> {
   if (orgId) {
-    const orgRows = await db.sql<{ weights: HealthWeights }>`SELECT weights FROM command_center_health_weights WHERE organization_id = ${orgId}`;
-    if (orgRows[0]) return orgRows[0].weights;
+    const orgRows = await db.sql<{ weights: unknown }>`SELECT weights FROM command_center_health_weights WHERE organization_id = ${orgId}`;
+    if (orgRows[0] && isValidWeights(orgRows[0].weights)) return orgRows[0].weights;
   }
-  const globalRows = await db.sql<{ weights: HealthWeights }>`SELECT weights FROM command_center_health_weights WHERE organization_id IS NULL`;
-  return globalRows[0]?.weights ?? { kpi_performance: 0.2, alerts: 0.2, diagnostics: 0.2, data_quality: 0.2, maintenance_backlog: 0.2 };
+  const globalRows = await db.sql<{ weights: unknown }>`SELECT weights FROM command_center_health_weights WHERE organization_id IS NULL`;
+  if (globalRows[0] && isValidWeights(globalRows[0].weights)) return globalRows[0].weights;
+  return DEFAULT_HEALTH_WEIGHTS;
 }
 
 export async function setHealthWeights(orgId: string | null, weights: HealthWeights, actorId: string): Promise<void> {
