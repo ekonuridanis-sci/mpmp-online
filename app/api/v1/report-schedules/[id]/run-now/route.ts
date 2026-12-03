@@ -40,7 +40,7 @@ export const POST = withErrorHandling(async (req, { params }) => {
     );
     await db.sql`
       INSERT INTO report_archives (id, report_definition_id, report_type, scope_type, organization_id, machine_id, period_preset, period_start, period_end, content, status, report_version, generated_at, generated_by)
-      VALUES (${id}, ${definition.id}, ${definition.report_type}, ${schedule.scope_type}, ${schedule.organization_id}, ${schedule.machine_id}, ${schedule.period_preset}, ${start}, ${end}, ${JSON.stringify(content)}, 'COMPLETED', 1, ${now}, ${actor.id})
+      VALUES (${id}, ${definition.id}, ${definition.report_type}, ${schedule.scope_type}, ${schedule.organization_id}, ${schedule.machine_id}, ${schedule.period_preset}, ${start}, ${end}, ${db.sql.json(content)}, 'COMPLETED', 1, ${now}, ${actor.id})
     `;
   } catch (e) {
     const message = e instanceof ApiError ? e.message : e instanceof Error ? e.message : "Report generation failed";

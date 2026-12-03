@@ -101,8 +101,8 @@ export const POST = withErrorHandling(async (req) => {
     const scoreBand = score < 40 ? "LOW" : score < 70 ? "MEDIUM" : "HIGH";
     await db.sql`
       UPDATE diagnostic_results SET
-        matched_alert_ids = ${JSON.stringify(Array.from(matchedAlertIds))},
-        matched_conditions = ${JSON.stringify(matchedConditions)},
+        matched_alert_ids = ${db.sql.json(Array.from(matchedAlertIds))},
+        matched_conditions = ${db.sql.json(matchedConditions)},
         score = ${score}, score_band = ${scoreBand}, last_evaluated_at = ${now}, updated_at = ${now}, updated_by = ${actor.id}
       WHERE id = ${row.id}
     `;
@@ -131,7 +131,7 @@ export const POST = withErrorHandling(async (req) => {
       score, score_band, confidence, is_recurrent, occurrence_count_30d, status,
       first_raised_at, last_evaluated_at, is_demo, created_at, updated_at, created_by, updated_by
     ) VALUES (
-      ${id}, ${rule.id}, ${machine.id}, ${organizationId}, ${JSON.stringify(Array.from(matchedAlertIds))}, ${JSON.stringify(matchedConditions)},
+      ${id}, ${rule.id}, ${machine.id}, ${organizationId}, ${db.sql.json(Array.from(matchedAlertIds))}, ${db.sql.json(matchedConditions)},
       ${score}, ${scoreBand}, ${rule.base_confidence}, ${isRecurrent}, ${occurrenceCount30d}, 'OPEN',
       ${now}, ${now}, false, ${now}, ${now}, ${actor.id}, ${actor.id}
     )

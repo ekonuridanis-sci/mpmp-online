@@ -57,7 +57,7 @@ export const POST = withErrorHandling(async (req) => {
       base_confidence, severity_points, support_points_per_condition, persistence_points_per_hour, recurrence_points,
       is_enabled, is_demo, created_at, updated_at, created_by, updated_by
     ) VALUES (
-      ${id}, ${body.code}, ${body.name}, ${body.machine_type_id}, ${body.description ?? null}, ${JSON.stringify(body.conditions)},
+      ${id}, ${body.code}, ${body.name}, ${body.machine_type_id}, ${body.description ?? null}, ${db.sql.json(body.conditions)},
       ${body.potential_causes}, ${body.recommended_inspections}, ${body.base_confidence}, ${body.severity_points ?? 0},
       ${body.support_points_per_condition ?? 0}, ${body.persistence_points_per_hour ?? 0}, ${body.recurrence_points ?? 0},
       true, false, ${now}, ${now}, ${actor.id}, ${actor.id}

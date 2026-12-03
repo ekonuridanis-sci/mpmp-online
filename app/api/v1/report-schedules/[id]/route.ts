@@ -53,7 +53,7 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
       frequency = COALESCE(${body.frequency ?? null}, frequency),
       period_preset = COALESCE(${body.period_preset ?? null}, period_preset),
       format = COALESCE(${body.format ?? null}, format),
-      recipients = COALESCE(${body.recipients !== undefined ? JSON.stringify(body.recipients) : null}, recipients),
+      recipients = COALESCE(${body.recipients !== undefined ? db.sql.json(body.recipients) : null}, recipients),
       status = COALESCE(${body.status ?? null}, status),
       next_run = COALESCE(${nextRun ? nextRun.toISOString() : null}, next_run),
       updated_at = ${now}, updated_by = ${actor.id}

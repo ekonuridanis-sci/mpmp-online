@@ -62,7 +62,7 @@ export const POST = withErrorHandling(async (req) => {
   const nextRun = computeNextRun(body.frequency as ScheduleFrequency, new Date());
   await db.sql`
     INSERT INTO report_schedules (id, report_definition_id, name, frequency, period_preset, format, recipients, scope_type, machine_id, organization_id, status, next_run, created_at, updated_at, created_by, updated_by)
-    VALUES (${id}, ${definition.id}, ${body.name}, ${body.frequency}, ${body.period_preset}, ${body.format ?? definition.default_format}, ${JSON.stringify(body.recipients ?? [])}, ${body.scope_type}, ${body.machine_id ?? null}, ${organizationId}, 'ACTIVE', ${nextRun.toISOString()}, ${now}, ${now}, ${actor.id}, ${actor.id})
+    VALUES (${id}, ${definition.id}, ${body.name}, ${body.frequency}, ${body.period_preset}, ${body.format ?? definition.default_format}, ${db.sql.json(body.recipients ?? [])}, ${body.scope_type}, ${body.machine_id ?? null}, ${organizationId}, 'ACTIVE', ${nextRun.toISOString()}, ${now}, ${now}, ${actor.id}, ${actor.id})
   `;
   const rows = await db.sql<ReportScheduleRow>`SELECT * FROM report_schedules WHERE id = ${id}`;
   return NextResponse.json(reportScheduleOut(rows[0]), { status: 201 });

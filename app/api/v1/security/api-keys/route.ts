@@ -30,7 +30,7 @@ export const POST = withErrorHandling(async (req) => {
   const now = nowIso();
   await db.sql`
     INSERT INTO api_keys (id, api_client_id, key_prefix, key_hash, scopes, expires_at, rate_limit_override, allowed_ip_ranges, created_at, updated_at, created_by, updated_by)
-    VALUES (${id}, ${client.id}, ${keyPrefixOf(rawKey)}, ${hashApiKey(rawKey)}, ${JSON.stringify(body.scopes ?? [])}, ${body.expires_at ?? null}, ${body.rate_limit_override ?? null}, ${body.allowed_ip_ranges ? JSON.stringify(body.allowed_ip_ranges) : null}, ${now}, ${now}, ${actor.id}, ${actor.id})
+    VALUES (${id}, ${client.id}, ${keyPrefixOf(rawKey)}, ${hashApiKey(rawKey)}, ${db.sql.json(body.scopes ?? [])}, ${body.expires_at ?? null}, ${body.rate_limit_override ?? null}, ${body.allowed_ip_ranges ? db.sql.json(body.allowed_ip_ranges) : null}, ${now}, ${now}, ${actor.id}, ${actor.id})
   `;
   const rows = await db.sql<ApiKeyRow>`SELECT * FROM api_keys WHERE id = ${id}`;
   // The raw key is only ever shown here, once, at creation time -- it is

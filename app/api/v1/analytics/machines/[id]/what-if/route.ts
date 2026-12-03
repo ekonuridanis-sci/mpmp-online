@@ -66,7 +66,7 @@ export const POST = withErrorHandling(async (req, { params }) => {
   const now = nowIso();
   await db.sql`
     INSERT INTO analytics_scenarios (id, machine_id, organization_id, kpi_code, baseline_batch_id, overrides, result_status, result_value, trace, is_demo, created_at, created_by)
-    VALUES (${id}, ${machine.id}, ${machine.organization_id}, ${kpi_code}, ${baseline.batchId}, ${JSON.stringify(overrides)}, ${resultStatus}, ${resultValue}, ${JSON.stringify(trace)}, ${machine.is_demo}, ${now}, ${actor.id})
+    VALUES (${id}, ${machine.id}, ${machine.organization_id}, ${kpi_code}, ${baseline.batchId}, ${db.sql.json(overrides)}, ${resultStatus}, ${resultValue}, ${db.sql.json(trace)}, ${machine.is_demo}, ${now}, ${actor.id})
   `;
   const rows = await db.sql<AnalyticsScenarioRow>`SELECT * FROM analytics_scenarios WHERE id = ${id}`;
   return NextResponse.json(analyticsScenarioOut(rows[0]), { status: 201 });

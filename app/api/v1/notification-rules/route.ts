@@ -49,7 +49,7 @@ export const POST = withErrorHandling(async (req) => {
   const now = nowIso();
   await db.sql`
     INSERT INTO alert_notification_rules (id, name, organization_id, machine_id, minimum_severity, channel, recipients, escalation_delay_minutes, is_enabled, created_at, updated_at, created_by, updated_by)
-    VALUES (${id}, ${body.name}, ${organizationId}, ${body.machine_id ?? null}, ${body.minimum_severity}, ${body.channel}, ${JSON.stringify(body.recipients)}, ${body.escalation_delay_minutes ?? null}, true, ${now}, ${now}, ${actor.id}, ${actor.id})
+    VALUES (${id}, ${body.name}, ${organizationId}, ${body.machine_id ?? null}, ${body.minimum_severity}, ${body.channel}, ${db.sql.json(body.recipients)}, ${body.escalation_delay_minutes ?? null}, true, ${now}, ${now}, ${actor.id}, ${actor.id})
   `;
   const rows = await db.sql<AlertNotificationRuleRow>`SELECT * FROM alert_notification_rules WHERE id = ${id}`;
   return NextResponse.json(alertNotificationRuleOut(rows[0]), { status: 201 });

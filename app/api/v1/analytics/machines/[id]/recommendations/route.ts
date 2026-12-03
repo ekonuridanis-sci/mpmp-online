@@ -29,7 +29,7 @@ export const POST = withErrorHandling(async (req, { params }) => {
   const now = nowIso();
   await db.sql`
     INSERT INTO analytics_optimization_recommendations (id, machine_id, organization_id, opportunity_id, title, description, estimated_impact, status, is_demo, created_at, created_by)
-    VALUES (${id}, ${machine.id}, ${machine.organization_id}, ${opportunity_id ?? null}, ${title}, ${description}, ${estimated_impact ? JSON.stringify(estimated_impact) : null}, 'PROPOSED', ${machine.is_demo}, ${now}, ${actor.id})
+    VALUES (${id}, ${machine.id}, ${machine.organization_id}, ${opportunity_id ?? null}, ${title}, ${description}, ${estimated_impact ? db.sql.json(estimated_impact) : null}, 'PROPOSED', ${machine.is_demo}, ${now}, ${actor.id})
   `;
   const rows = await db.sql<AnalyticsOptimizationRecommendationRow>`SELECT * FROM analytics_optimization_recommendations WHERE id = ${id}`;
   return NextResponse.json(analyticsOptimizationRecommendationOut(rows[0]), { status: 201 });

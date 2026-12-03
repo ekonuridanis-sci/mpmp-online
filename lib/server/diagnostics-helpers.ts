@@ -83,7 +83,7 @@ export async function writeMachineEvent(params: {
       id, machine_id, organization_id, event_type, occurred_at, title, description, data, alert_id, diagnostic_result_id, is_demo
     ) VALUES (
       ${id}, ${params.machineId}, ${params.organizationId}, ${params.eventType}, now(), ${params.title}, ${params.description ?? null},
-      ${params.data !== undefined ? JSON.stringify(params.data) : null}, ${params.alertId ?? null}, ${params.diagnosticResultId ?? null}, false
+      ${params.data !== undefined ? db.sql.json(params.data) : null}, ${params.alertId ?? null}, ${params.diagnosticResultId ?? null}, false
     )
   `;
 }

@@ -33,7 +33,7 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
     UPDATE alert_notification_rules SET
       name = COALESCE(${body.name ?? null}, name),
       minimum_severity = COALESCE(${body.minimum_severity ?? null}, minimum_severity),
-      recipients = COALESCE(${body.recipients ? JSON.stringify(body.recipients) : null}, recipients),
+      recipients = COALESCE(${body.recipients ? db.sql.json(body.recipients) : null}, recipients),
       is_enabled = COALESCE(${body.is_enabled ?? null}, is_enabled),
       updated_at = ${now},
       updated_by = ${actor.id}

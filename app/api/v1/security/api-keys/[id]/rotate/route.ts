@@ -24,7 +24,7 @@ export const POST = withErrorHandling(async (req, { params }) => {
   const newId_ = newId();
   await db.sql`
     INSERT INTO api_keys (id, api_client_id, key_prefix, key_hash, scopes, expires_at, rate_limit_override, allowed_ip_ranges, created_at, updated_at, created_by, updated_by)
-    VALUES (${newId_}, ${row.api_client_id}, ${keyPrefixOf(rawKey)}, ${hashApiKey(rawKey)}, ${JSON.stringify(row.scopes ?? [])}, ${row.expires_at}, ${row.rate_limit_override}, ${row.allowed_ip_ranges ? JSON.stringify(row.allowed_ip_ranges) : null}, ${now}, ${now}, ${actor.id}, ${actor.id})
+    VALUES (${newId_}, ${row.api_client_id}, ${keyPrefixOf(rawKey)}, ${hashApiKey(rawKey)}, ${db.sql.json(row.scopes ?? [])}, ${row.expires_at}, ${row.rate_limit_override}, ${row.allowed_ip_ranges ? db.sql.json(row.allowed_ip_ranges) : null}, ${now}, ${now}, ${actor.id}, ${actor.id})
   `;
   const created = await db.sql<ApiKeyRow>`SELECT * FROM api_keys WHERE id = ${newId_}`;
   return NextResponse.json({ ...apiKeyOut(created[0]), api_key: rawKey }, { status: 201 });

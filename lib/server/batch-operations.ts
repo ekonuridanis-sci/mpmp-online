@@ -131,7 +131,7 @@ export async function calculateBatchById(batchId: string) {
     await db.sql`
       INSERT INTO calculation_results (id, batch_id, machine_id, kpi_code, engine_key, version, status, value, unit, message, trace, is_latest, is_demo, created_at, updated_at)
       VALUES (${newId()}, ${batchId}, ${machine.id}, ${r.kpi_code}, ${r.engine_key}, ${r.version}, ${r.status},
-              ${r.value}, ${r.unit}, ${r.message}, ${JSON.stringify(toJsonable(r.trace))}, true, ${batch.is_demo}, ${now}, ${now})
+              ${r.value}, ${r.unit}, ${r.message}, ${db.sql.json(toJsonable(r.trace))}, true, ${batch.is_demo}, ${now}, ${now})
     `;
   }
 

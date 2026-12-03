@@ -28,8 +28,8 @@ export async function writeAuditLog(params: {
     )
     VALUES (
       ${id}, ${params.actorUserId}, ${params.organizationId ?? null}, ${params.action}, ${params.entityType}, ${params.entityId ?? null},
-      ${params.oldValue !== undefined ? JSON.stringify(params.oldValue) : null},
-      ${params.newValue !== undefined ? JSON.stringify(params.newValue) : null},
+      ${params.oldValue !== undefined ? db.sql.json(params.oldValue) : null},
+      ${params.newValue !== undefined ? db.sql.json(params.newValue) : null},
       ${params.reason ?? null}, ${now}, ${now}, ${params.actorUserId}, ${params.actorUserId}
     )
   `;

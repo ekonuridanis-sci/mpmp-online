@@ -37,7 +37,7 @@ export const POST = withErrorHandling(async (req, { params }) => {
   await db.sql`
     INSERT INTO analytics_results (id, machine_id, organization_id, result_type, kpi_code, period_start, period_end, data_sufficiency, payload, source_reference, computed_at, computed_by)
     VALUES (${id}, ${machine.id}, ${machine.organization_id}, 'DEVIATION', ${kpi_code}, ${start}, ${end}, ${sufficiency},
-            ${JSON.stringify(payload)}, ${JSON.stringify({ baseline_period_start: baselineWindow.start, baseline_period_end: baselineWindow.end })}, ${now}, ${actor.id})
+            ${db.sql.json(payload)}, ${db.sql.json({ baseline_period_start: baselineWindow.start, baseline_period_end: baselineWindow.end })}, ${now}, ${actor.id})
   `;
   const rows = await db.sql<AnalyticsResultRow>`SELECT * FROM analytics_results WHERE id = ${id}`;
   return NextResponse.json(analyticsResultOut(rows[0]), { status: 201 });

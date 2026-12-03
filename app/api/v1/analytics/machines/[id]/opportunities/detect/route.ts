@@ -67,14 +67,14 @@ export const POST = withErrorHandling(async (req, { params }) => {
       message: `${rule.rule_name}: real period average ${mean.toFixed(2)} vs. threshold ${threshold} (${effectPct.toFixed(1)}% effect).`,
     };
     if (existing[0]) {
-      await db.sql`UPDATE analytics_opportunities SET confidence = ${confidence}, details = ${JSON.stringify(details)}, detected_at = ${now} WHERE id = ${existing[0].id}`;
+      await db.sql`UPDATE analytics_opportunities SET confidence = ${confidence}, details = ${db.sql.json(details)}, detected_at = ${now} WHERE id = ${existing[0].id}`;
       const refreshed = await db.sql<AnalyticsOpportunityRow>`SELECT * FROM analytics_opportunities WHERE id = ${existing[0].id}`;
       results.push(refreshed[0]);
     } else {
       const id = newId();
       await db.sql`
         INSERT INTO analytics_opportunities (id, machine_id, organization_id, opportunity_rule_id, kpi_code, confidence, status, details, detected_at, is_demo)
-        VALUES (${id}, ${machine.id}, ${machine.organization_id}, ${rule.id}, ${rule.kpi_code}, ${confidence}, 'OPEN', ${JSON.stringify(details)}, ${now}, ${machine.is_demo})
+        VALUES (${id}, ${machine.id}, ${machine.organization_id}, ${rule.id}, ${rule.kpi_code}, ${confidence}, 'OPEN', ${db.sql.json(details)}, ${now}, ${machine.is_demo})
       `;
       const created = await db.sql<AnalyticsOpportunityRow>`SELECT * FROM analytics_opportunities WHERE id = ${id}`;
       results.push(created[0]);
