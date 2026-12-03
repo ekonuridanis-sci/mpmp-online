@@ -1,13 +1,21 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
-import { ApiError, withErrorHandling } from "@/lib/server/http";
-import { machineOut, type MachineRow } from "@/lib/server/serializers";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
+import { withErrorHandling } from "@/lib/server/http";
+import { machineOut } from "@/lib/server/serializers";
+import { getMachineOr404, assertMachineInScope } from "@/lib/server/diagnostics-helpers";
 
+// Security fix (batch 17, tenant isolation audit): this GET had no
+// organization check at all, unlike the sibling list route
+// (GET /machines), which correctly scopes by organization_id. Any
+// authenticated user holding machine.read could fetch any machine from
+// any OTHER organization just by knowing/guessing its UUID. Fixed by
+// reusing the same getMachineOr404/assertMachineInScope helpers already
+// used correctly elsewhere (e.g. machines/[id]/events,
+// machines/[id]/timeline).
 export const GET = withErrorHandling(async (req, { params }) => {
-  await requirePermission(req, "machine.read");
-  const rows = await db.sql<MachineRow>`SELECT * FROM machines WHERE id = ${params.id}`;
-  const m = rows[0];
-  if (!m) throw new ApiError(404, "NOT_FOUND", "Machine not found");
+  const user = await requirePermission(req, "machine.read");
+  const orgId = scopeOrgId(user);
+  const m = await getMachineOr404(params.id);
+  assertMachineInScope(orgId, m);
   return NextResponse.json(machineOut(m));
 });

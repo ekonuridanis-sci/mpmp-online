@@ -1,13 +1,19 @@
 import { NextResponse } from "next/server";
 import { db, nowIso } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
-import { withErrorHandling } from "@/lib/server/http";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
+import { ApiError, withErrorHandling } from "@/lib/server/http";
 import { dataQualityRuleOut } from "@/lib/server/serializers";
 import { getDataQualityRuleOr404 } from "@/lib/server/historian-helpers";
 
+// Security fix (batch 17): no org check at all -- see the sibling list
+// route's comment for the full explanation. Same nullable-org convention.
 export const PUT = withErrorHandling(async (req, { params }) => {
   const actor = await requirePermission(req, "historian.manage");
   const rule = await getDataQualityRuleOr404(params.id);
+  const orgId = scopeOrgId(actor);
+  if (orgId !== null && rule.organization_id !== null && rule.organization_id !== orgId) {
+    throw new ApiError(404, "NOT_FOUND", "Data quality rule not found");
+  }
   const body = (await req.json()) as { threshold_value?: number; is_active?: boolean };
 
   const now = nowIso();

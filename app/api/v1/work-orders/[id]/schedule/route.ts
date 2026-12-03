@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { withErrorHandling } from "@/lib/server/http";
-import { checkTransition, getWorkOrderOr404, woOut, type WorkOrderRow } from "@/lib/server/maintenance-helpers";
+import { checkTransition, getWorkOrderOr404, assertWorkOrderInScope, woOut, type WorkOrderRow } from "@/lib/server/maintenance-helpers";
 
 export const POST = withErrorHandling(async (req, { params }) => {
-  await requirePermission(req, "maintenance.write");
+  const actor = await requirePermission(req, "maintenance.write");
   const w = await getWorkOrderOr404(params.id);
+  assertWorkOrderInScope(scopeOrgId(actor), w);
   checkTransition(w.status, "SCHEDULED");
 
   let body: { scheduled_date?: string } = {};

@@ -25,6 +25,29 @@ export interface MaintenanceRequestRow {
   created_at: string;
 }
 
+// Security fix (batch 17, tenant isolation audit): maintenance_requests
+// has no organization_id of its own -- its tenant is reached only by
+// joining through its machine. Previously no route in this family
+// (list, create, approve, convert-to-work-order) checked it at all.
+export interface ScopedMaintenanceRequestRow extends MaintenanceRequestRow {
+  organization_id: string;
+}
+
+export async function getMaintenanceRequestOr404(id: string): Promise<ScopedMaintenanceRequestRow> {
+  const rows = await db.sql<ScopedMaintenanceRequestRow>`
+    SELECT r.*, m.organization_id
+    FROM maintenance_requests r JOIN machines m ON m.id = r.machine_id
+    WHERE r.id = ${id}
+  `;
+  const row = rows[0];
+  if (!row) throw new ApiError(404, "NOT_FOUND", "Request not found");
+  return row;
+}
+
+export function assertMaintenanceRequestInScope(orgId: string | null, row: ScopedMaintenanceRequestRow) {
+  if (orgId !== null && row.organization_id !== orgId) throw new ApiError(404, "NOT_FOUND", "Request not found");
+}
+
 export function reqOut(r: MaintenanceRequestRow) {
   return {
     id: r.id,
@@ -51,11 +74,32 @@ export interface WorkOrderRow {
   created_at: string;
 }
 
-export async function getWorkOrderOr404(id: string): Promise<WorkOrderRow> {
-  const rows = await db.sql<WorkOrderRow>`SELECT * FROM work_orders WHERE id = ${id}`;
+// Security fix (batch 17, tenant isolation audit): work_orders has no
+// organization_id column of its own -- its tenant is reached only by
+// joining through its machine. getWorkOrderOr404 now carries that
+// organization_id along (every existing caller already only reads the
+// WorkOrderRow fields via woOut/checkTransition, so this is additive),
+// and every route in this family now calls assertWorkOrderInScope with
+// it. Previously NONE of them did: any authenticated user holding
+// maintenance.read/write could read, start, complete, close, or schedule
+// another organization's work order just by knowing/guessing its id.
+export interface ScopedWorkOrderRow extends WorkOrderRow {
+  organization_id: string;
+}
+
+export async function getWorkOrderOr404(id: string): Promise<ScopedWorkOrderRow> {
+  const rows = await db.sql<ScopedWorkOrderRow>`
+    SELECT w.*, m.organization_id
+    FROM work_orders w JOIN machines m ON m.id = w.machine_id
+    WHERE w.id = ${id}
+  `;
   const w = rows[0];
   if (!w) throw new ApiError(404, "NOT_FOUND", "Work order not found");
   return w;
+}
+
+export function assertWorkOrderInScope(orgId: string | null, row: ScopedWorkOrderRow) {
+  if (orgId !== null && row.organization_id !== orgId) throw new ApiError(404, "NOT_FOUND", "Work order not found");
 }
 
 export function checkTransition(currentStatus: string, newStatus: string): void {

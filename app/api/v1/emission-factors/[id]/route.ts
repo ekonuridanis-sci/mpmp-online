@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, nowIso } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { ApiError, withErrorHandling } from "@/lib/server/http";
 import { emissionFactorOut, type EmissionFactorRow } from "@/lib/server/serializers";
 
@@ -10,14 +10,29 @@ async function getOr404(id: string): Promise<EmissionFactorRow> {
   return rows[0];
 }
 
+// Security fix (batch 17): emission_factors.organization_id is nullable
+// (NULL = a global/platform factor, matching GET /emission-factors'
+// `organization_id = orgId OR organization_id IS NULL` scoping). This
+// by-id route had no equivalent check at all -- any authenticated user
+// holding fuel.read/write/delete could read, edit, or delete another
+// organization's own emission factor just by knowing/guessing its UUID.
+function assertInScope(orgId: string | null, row: EmissionFactorRow) {
+  if (orgId !== null && row.organization_id !== null && row.organization_id !== orgId) {
+    throw new ApiError(404, "NOT_FOUND", "Emission factor not found");
+  }
+}
+
 export const GET = withErrorHandling(async (req, { params }) => {
-  await requirePermission(req, "fuel.read");
-  return NextResponse.json(emissionFactorOut(await getOr404(params.id)));
+  const user = await requirePermission(req, "fuel.read");
+  const row = await getOr404(params.id);
+  assertInScope(scopeOrgId(user), row);
+  return NextResponse.json(emissionFactorOut(row));
 });
 
 export const PATCH = withErrorHandling(async (req, { params }) => {
   const actor = await requirePermission(req, "fuel.write");
   const row = await getOr404(params.id);
+  assertInScope(scopeOrgId(actor), row);
   const body = (await req.json()) as {
     fuel_name?: string;
     co2_kg_per_gj?: number;
@@ -47,6 +62,7 @@ export const PATCH = withErrorHandling(async (req, { params }) => {
 export const DELETE = withErrorHandling(async (req, { params }) => {
   const actor = await requirePermission(req, "fuel.delete");
   const row = await getOr404(params.id);
+  assertInScope(scopeOrgId(actor), row);
   const now = nowIso();
   await db.sql`UPDATE emission_factors SET deleted_at = ${now}, is_active = false, updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${row.id}`;
   return new NextResponse(null, { status: 204 });

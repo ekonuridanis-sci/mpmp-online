@@ -1,16 +1,19 @@
 import { NextResponse } from "next/server";
 import { db, newId, nowIso } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { ApiError, withErrorHandling } from "@/lib/server/http";
-import { getBatchDetail } from "@/lib/server/measurement-helpers";
+import { getBatchDetail, getBatchOr404, assertBatchInScope } from "@/lib/server/measurement-helpers";
 
+// Security fix (batch 17): no org check at all -- a user could previously
+// submit fabricated measurement readings into another organization's
+// batch. See measurement-helpers.ts's comment for the full explanation.
 export const PUT = withErrorHandling(async (req, { params }) => {
-  await requirePermission(req, "measurement.write");
+  const actor = await requirePermission(req, "measurement.write");
   const batchId = params.id;
 
-  const batchRows = await db.sql<{ id: string; machine_id: string }>`SELECT id, machine_id FROM measurement_batches WHERE id = ${batchId}`;
-  const batch = batchRows[0];
-  if (!batch) throw new ApiError(404, "NOT_FOUND", "Batch not found");
+  const scoped = await getBatchOr404(batchId);
+  assertBatchInScope(scopeOrgId(actor), scoped);
+  const batch = { id: scoped.id, machine_id: scoped.machine_id };
 
   const machineRows = await db.sql<{ machine_type_id: string }>`SELECT machine_type_id FROM machines WHERE id = ${batch.machine_id}`;
   const machine = machineRows[0];

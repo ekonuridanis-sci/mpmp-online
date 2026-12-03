@@ -1,14 +1,15 @@
 import { NextResponse } from "next/server";
 import { db, newId, nowIso } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { ApiError, withErrorHandling } from "@/lib/server/http";
-import { woOut, type MaintenanceRequestRow, type WorkOrderRow } from "@/lib/server/maintenance-helpers";
+import { woOut, getMaintenanceRequestOr404, assertMaintenanceRequestInScope, type WorkOrderRow } from "@/lib/server/maintenance-helpers";
 
+// Security fix (batch 17): no org check at all -- see
+// maintenance-helpers.ts's comment for the full explanation.
 export const POST = withErrorHandling(async (req, { params }) => {
-  await requirePermission(req, "maintenance.write");
-  const rows = await db.sql<MaintenanceRequestRow>`SELECT * FROM maintenance_requests WHERE id = ${params.id}`;
-  const r = rows[0];
-  if (!r) throw new ApiError(404, "NOT_FOUND", "Request not found");
+  const actor = await requirePermission(req, "maintenance.write");
+  const r = await getMaintenanceRequestOr404(params.id);
+  assertMaintenanceRequestInScope(scopeOrgId(actor), r);
   if (r.status !== "APPROVED") {
     throw new ApiError(409, "INVALID_TRANSITION", "Request must be approved first");
   }

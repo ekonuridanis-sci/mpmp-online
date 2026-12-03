@@ -1,8 +1,9 @@
 import ExcelJS from "exceljs";
 import { db } from "@/lib/server/db";
-import { requirePermission } from "@/lib/server/auth-helpers";
-import { ApiError, withErrorHandling } from "@/lib/server/http";
+import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
+import { withErrorHandling } from "@/lib/server/http";
 import { toDateStr } from "@/lib/server/serializers";
+import { getMachineOr404, assertMachineInScope } from "@/lib/server/diagnostics-helpers";
 
 interface MachineLite {
   id: string;
@@ -22,11 +23,16 @@ interface ResultLite {
   message: string | null;
 }
 
+// Security fix (batch 17): this endpoint streamed a full XLSX of a
+// machine's calculation results with no organization check on the
+// machine lookup -- see machines/[id]/route.ts's comment for the full
+// explanation. Same fix.
 export const GET = withErrorHandling(async (req, { params }) => {
-  await requirePermission(req, "report.read");
-  const machineRows = await db.sql<MachineLite>`SELECT id, code FROM machines WHERE id = ${params.id}`;
-  const machine = machineRows[0];
-  if (!machine) throw new ApiError(404, "NOT_FOUND", "Machine not found");
+  const user = await requirePermission(req, "report.read");
+  const orgId = scopeOrgId(user);
+  const machineRow = await getMachineOr404(params.id);
+  assertMachineInScope(orgId, machineRow);
+  const machine: MachineLite = { id: machineRow.id, code: machineRow.code };
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Calculation Results");
