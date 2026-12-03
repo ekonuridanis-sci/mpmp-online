@@ -46,11 +46,12 @@ export const POST = withErrorHandling(async (req, { params }) => {
       VALUES (${id}, ${asset.id}, ${body.identifier_type}, ${body.value}, ${!!body.is_primary}, false, ${now}, ${actor.id})
     `;
   } catch (err: unknown) {
-    // The @netlify/database driver (waddler) wraps the real Postgres error
-    // in a WaddlerQueryError whose own .message is just "Failed query: ...
-    // params: ..." -- the actual pg error (with the constraint name and
-    // code 23505) is nested in .cause. Checking both levels so a real
-    // uniqueness violation surfaces as a clean 409 instead of a bare 500.
+    // lib/server/db.ts shims postgres.js's error (which carries `.code`
+    // directly) back into a nested `.cause.code`, matching what the old
+    // @netlify/database driver (waddler) produced. Checking both the
+    // nested cause and the raw message text so a real uniqueness
+    // violation surfaces as a clean 409 instead of a bare 500, regardless
+    // of which shape actually comes through.
     const cause = err instanceof Error ? (err.cause as { message?: string; code?: string } | undefined) : undefined;
     const message = [err instanceof Error ? err.message : String(err), cause?.message ?? ""].join(" ");
     if (message.includes("uq_asset_identifiers_value") || cause?.code === "23505") {

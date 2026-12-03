@@ -1,8 +1,10 @@
-// The Postgres driver underneath @netlify/database (waddler/pg) returns
-// `date` columns as Date-like objects, not strings -- unlike `numeric`
-// columns, which come back as strings. `instanceof Date` is not reliable
-// here (the driver's Date can come from a different bundled realm), so
-// this duck-types instead of trusting the prototype chain.
+// Plain Postgres wire behavior (true under both the original
+// @netlify/database driver and the postgres.js driver that replaced it --
+// this was never Netlify-specific) returns `date` columns as Date-like
+// objects, not strings -- unlike `numeric` columns, which come back as
+// strings. `instanceof Date` is not reliable here (the driver's Date can
+// come from a different bundled realm), so this duck-types instead of
+// trusting the prototype chain.
 export function toDateStr(value: string | Date | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   if (typeof value === "string") return value.slice(0, 10);
