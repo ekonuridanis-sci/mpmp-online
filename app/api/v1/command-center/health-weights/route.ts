@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { errorResponse, withErrorHandling } from "@/lib/server/http";
-import { getHealthWeights, setHealthWeights } from "@/lib/server/command-center-helpers";
+import { getHealthWeights, setHealthWeights, HEALTH_COMPONENT_CODES } from "@/lib/server/command-center-helpers";
 
-const COMPONENT_CODES = ["kpi_performance", "alerts", "diagnostics", "data_quality", "maintenance_backlog"];
+const COMPONENT_CODES: readonly string[] = HEALTH_COMPONENT_CODES;
 
 // GET: the caller's organization's own weights, falling back to the
 // global default when no org-specific override exists. PUT (SUPER_ADMIN

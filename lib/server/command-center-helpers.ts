@@ -366,23 +366,48 @@ async function maintenanceBacklogComponent(machine: MachineLite): Promise<Health
   };
 }
 
+// Single source of truth for the 5 known health-score components -- also
+// imported by the health-weights route, which used to keep its own
+// separate copy of this same list.
+export const HEALTH_COMPONENT_CODES = ["kpi_performance", "alerts", "diagnostics", "data_quality", "maintenance_backlog"] as const;
+
 const DEFAULT_HEALTH_WEIGHTS: HealthWeights = { kpi_performance: 0.2, alerts: 0.2, diagnostics: 0.2, data_quality: 0.2, maintenance_backlog: 0.2 };
 
-// A plain object, not an array and not a bare scalar/string. Guards against
-// a jsonb column that (through some earlier bug, or a hand-edited row) ended
-// up holding something other than a real weights object -- see the comment
-// below for why this matters here specifically.
-function isValidWeights(value: unknown): value is HealthWeights {
-  return !!value && typeof value === "object" && !Array.isArray(value);
+// Stricter than just "is it an object": a first pass at this guard only
+// checked typeof/Array.isArray, which correctly rejected a jsonb STRING
+// SCALAR (the original double-encoding bug's shape) but did NOT reject an
+// object that merely had stray extra keys alongside the real ones -- which
+// is exactly what one manual test PUT produced while that string-shaped
+// row was still live (the PUT handler's `{ ...current, ...body.weights }`
+// merge spread the corrupted string's 99 characters into 99 numeric-keyed
+// properties, which the previous guard then happily accepted as "valid"
+// on the next read). This version only ever trusts the 5 known component
+// keys and drops everything else, so a row can only ever come back clean
+// -- whatever shape of junk got into it historically.
+function sanitizeWeights(value: unknown): HealthWeights | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const clean: HealthWeights = {};
+  for (const code of HEALTH_COMPONENT_CODES) {
+    const v = record[code];
+    if (typeof v === "number" && Number.isFinite(v) && v >= 0) clean[code] = v;
+  }
+  // If none of the 5 known keys came through with a valid number, this
+  // row isn't usable at all (e.g. the all-garbage string-spread case, or
+  // a row with every key renamed/missing) -- treat it the same as "no
+  // override exists" rather than handing back an empty weights object.
+  return Object.keys(clean).length > 0 ? clean : null;
 }
 
 export async function getHealthWeights(orgId: string | null): Promise<HealthWeights> {
   if (orgId) {
     const orgRows = await db.sql<{ weights: unknown }>`SELECT weights FROM command_center_health_weights WHERE organization_id = ${orgId}`;
-    if (orgRows[0] && isValidWeights(orgRows[0].weights)) return orgRows[0].weights;
+    const clean = orgRows[0] && sanitizeWeights(orgRows[0].weights);
+    if (clean) return clean;
   }
   const globalRows = await db.sql<{ weights: unknown }>`SELECT weights FROM command_center_health_weights WHERE organization_id IS NULL`;
-  if (globalRows[0] && isValidWeights(globalRows[0].weights)) return globalRows[0].weights;
+  const cleanGlobal = globalRows[0] && sanitizeWeights(globalRows[0].weights);
+  if (cleanGlobal) return cleanGlobal;
   return DEFAULT_HEALTH_WEIGHTS;
 }
 
