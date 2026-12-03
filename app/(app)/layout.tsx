@@ -114,6 +114,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/command-center", label: "Overview & Health", show: hasPerm("command_center.view") },
     { href: "/command-center/issues", label: "Operational Issues", show: hasPerm("command_center.view") },
     { href: "/decision-cases", label: "Decision Cases", show: hasPerm("command_center.view") },
+    { href: "/command-center/insights", label: "Insights & Knowledge Base", show: hasPerm("command_center.view") },
+    { href: "/command-center/escalations", label: "Escalations", show: hasPerm("command_center.view") },
+    { href: "/command-center/notifications", label: "Notifications", show: true },
   ].filter((n) => n.show);
 
   return (

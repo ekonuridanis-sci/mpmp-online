@@ -4,6 +4,7 @@ import { errorResponse, withErrorHandling } from "@/lib/server/http";
 import { db, nowIso } from "@/lib/server/db";
 import { decisionCaseOut, type DecisionCaseRow } from "@/lib/server/serializers";
 import { getCaseOr404, assertCaseInScope, writeCaseStatusHistory } from "@/lib/server/decision-helpers";
+import { createNotification } from "@/lib/server/notification-helpers";
 
 // DRAFT or DATA_REQUESTED -> UNDER_REVIEW. Requires at least one option,
 // since there is nothing for a reviewer to decide between otherwise.
@@ -24,6 +25,15 @@ export const POST = withErrorHandling(async (req, { params }) => {
   const now = nowIso();
   await db.sql`UPDATE decision_cases SET status = 'UNDER_REVIEW', updated_at = ${now}, updated_by = ${actor.id} WHERE id = ${decisionCase.id}`;
   await writeCaseStatusHistory(decisionCase.id, decisionCase.status, "UNDER_REVIEW", "Submitted for review.", actor.id);
+  await createNotification({
+    orgId: decisionCase.organization_id,
+    permissionCode: "decision_case.approve",
+    eventType: "CASE_SUBMITTED",
+    subjectType: "decision_case",
+    subjectId: decisionCase.id,
+    title: `Decision Case "${decisionCase.title}" needs your decision`,
+    body: "Submitted for review and awaiting an APPROVE/REJECT/DEFER/REQUEST_DATA decision.",
+  });
 
   const rows = await db.sql<DecisionCaseRow>`SELECT * FROM decision_cases WHERE id = ${decisionCase.id}`;
   return NextResponse.json(decisionCaseOut(rows[0]));

@@ -82,6 +82,14 @@ export default function DecisionCasesPage() {
   const [decideOption, setDecideOption] = useState("");
   const [decideNote, setDecideNote] = useState("");
 
+  const [verification, setVerification] = useState<any>(null);
+  const [effectiveness, setEffectiveness] = useState<any>(null);
+  const [verifyKpi, setVerifyKpi] = useState("BOILER_DIRECT_EFFICIENCY");
+  const [verifyDirection, setVerifyDirection] = useState<"HIGHER_IS_BETTER" | "LOWER_IS_BETTER">("HIGHER_IS_BETTER");
+  const [feedbackList, setFeedbackList] = useState<any[] | null>(null);
+  const [feedbackText, setFeedbackText] = useState("");
+  const [feedbackRating, setFeedbackRating] = useState("");
+
   function loadCases() {
     api.listDecisionCases({ status: statusFilter || undefined, machine_id: machineFilter || undefined }).then(setCases).catch((e) => setError(e.message));
   }
@@ -110,6 +118,7 @@ export default function DecisionCasesPage() {
       const d = await api.getDecisionCase(id);
       setDetail(d);
       setTradeoff(null); setRecommendations(null); setTimeline(null);
+      setVerification(null); setEffectiveness(null); setFeedbackList(null);
     } catch (e: any) { fail(e); }
   }
 
@@ -202,6 +211,36 @@ export default function DecisionCasesPage() {
   async function closeCase() {
     if (!detail) return;
     try { await api.closeDecisionCase(detail.id); await refreshDetail(); flash("Case closed."); } catch (e: any) { fail(e); }
+  }
+
+  async function runVerify() {
+    if (!detail) return;
+    try {
+      const result = await api.verifyDecisionCase(detail.id, { kpi_code: verifyKpi, direction: verifyDirection });
+      setVerification(result.verification);
+      setEffectiveness(result.effectiveness);
+      flash(`Verification recorded: ${result.verification.result}.`);
+    } catch (e: any) { fail(e); }
+  }
+  async function loadVerification() {
+    if (!detail) return;
+    try {
+      setVerification(await api.getDecisionVerification(detail.id));
+      setEffectiveness(await api.getDecisionEffectiveness(detail.id));
+    } catch (e: any) { fail(e); }
+  }
+  async function loadFeedback() {
+    if (!detail) return;
+    try { setFeedbackList(await api.listDecisionFeedback(detail.id)); } catch (e: any) { fail(e); }
+  }
+  async function submitFeedback() {
+    if (!detail || !feedbackText) return;
+    try {
+      await api.addDecisionFeedback(detail.id, { feedback_text: feedbackText, usefulness_rating: feedbackRating ? Number(feedbackRating) : undefined });
+      setFeedbackText(""); setFeedbackRating("");
+      await loadFeedback();
+      flash("Feedback recorded (informational only -- never affects recommendations).");
+    } catch (e: any) { fail(e); }
   }
 
   const machineLabel = (id: string) => { const m = machines.find((x) => x.id === id); return m ? `${m.code} -- ${m.name}` : id?.slice(0, 8); };
@@ -445,6 +484,60 @@ export default function DecisionCasesPage() {
               ))}
             </div>
           )}
+
+          {(detail.status === "IMPLEMENTED" || detail.status === "CLOSED") && (
+            <div style={{ marginTop: 16, padding: 12, background: "#f8fafc", borderRadius: 8 }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Verify outcome (requires decision_case.verify)</h3>
+              <p style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8 }}>
+                Compares a real calculated KPI before vs. after the Decision Action&apos;s real completion. This is an
+                observation, never proof of causation -- see the narrative below for the exact hedged wording.
+              </p>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+                <input value={verifyKpi} onChange={(e) => setVerifyKpi(e.target.value)} placeholder="KPI code" style={{ ...inputStyle, width: 220 }} />
+                <select value={verifyDirection} onChange={(e) => setVerifyDirection(e.target.value as any)} style={inputStyle}>
+                  <option value="HIGHER_IS_BETTER">Higher is better</option>
+                  <option value="LOWER_IS_BETTER">Lower is better</option>
+                </select>
+                <button onClick={runVerify} style={btnStyle}>Run verification</button>
+                <button onClick={loadVerification} style={ghostBtnStyle}>Load latest verification</button>
+              </div>
+              {verification && (
+                <div style={{ marginTop: 12, fontSize: 12, color: "#475569" }}>
+                  <strong>Result: {verification.result}</strong> -- {verification.kpi_code}: {verification.before_value ?? "N/A"} ({verification.before_points} pts) before,{" "}
+                  {verification.after_value ?? "N/A"} ({verification.after_points} pts) after. Absolute change: {verification.absolute_change ?? "N/A"}
+                  {verification.relative_pct_change !== null && `, ${verification.relative_pct_change}% relative`}.
+                  <p style={{ color: "#94a3b8", marginTop: 4 }}>{verification.narrative}</p>
+                </div>
+              )}
+              {effectiveness && (
+                <div style={{ marginTop: 12, fontSize: 12, color: "#475569" }}>
+                  <strong>Effectiveness</strong>
+                  <ul style={{ marginTop: 4, paddingLeft: 18 }}>
+                    <li>Production impact: {effectiveness.production_impact.available ? effectiveness.production_impact.value : "NOT AVAILABLE"} -- {effectiveness.production_impact.message}</li>
+                    <li>Maintenance impact: {effectiveness.maintenance_impact.available ? effectiveness.maintenance_impact.value : "NOT AVAILABLE"} -- {effectiveness.maintenance_impact.message}</li>
+                    <li style={{ color: "#94a3b8" }}>Energy impact: NOT AVAILABLE -- {effectiveness.energy_impact.message}</li>
+                    <li style={{ color: "#94a3b8" }}>Emission impact: NOT AVAILABLE -- {effectiveness.emission_impact.message}</li>
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div style={{ marginTop: 16, padding: 12, background: "#f8fafc", borderRadius: 8 }}>
+            <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Feedback (informational only -- never changes a recommendation)</h3>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 8 }}>
+              <input value={feedbackText} onChange={(e) => setFeedbackText(e.target.value)} placeholder="Feedback" style={{ ...inputStyle, flex: 1, minWidth: 160 }} />
+              <input value={feedbackRating} onChange={(e) => setFeedbackRating(e.target.value)} placeholder="Usefulness 1-5" type="number" min={1} max={5} style={{ ...inputStyle, width: 120 }} />
+              <button onClick={submitFeedback} style={ghostBtnStyle} disabled={!feedbackText}>Add feedback</button>
+              <button onClick={loadFeedback} style={ghostBtnStyle}>Load feedback</button>
+            </div>
+            {feedbackList && feedbackList.map((f) => (
+              <div key={f.id} style={{ fontSize: 12, color: "#475569", borderBottom: "1px solid #f1f5f9", padding: "4px 0" }}>
+                {f.feedback_text}{f.usefulness_rating !== null && ` (usefulness: ${f.usefulness_rating}/5)`}
+              </div>
+            ))}
+            {feedbackList && feedbackList.length === 0 && <p style={{ color: "#94a3b8", fontSize: 12 }}>No feedback yet.</p>}
+          </div>
 
           {timeline && (
             <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>

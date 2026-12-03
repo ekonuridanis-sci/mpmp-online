@@ -14,6 +14,7 @@ import {
   DECIDE_ACTIONS,
   type DecideAction,
 } from "@/lib/server/decision-helpers";
+import { createNotificationForUser } from "@/lib/server/notification-helpers";
 
 // The full human Decision Workflow: approve / reject / defer /
 // request-data / supersede. This is the ONLY place a Decision Case's
@@ -68,6 +69,17 @@ export const POST = withErrorHandling(async (req, { params }) => {
     VALUES (${newId()}, ${decisionCase.id}, ${action}, ${selectedOptionId}, ${body.superseded_by_case_id ?? null}, ${body.notes ?? null}, ${actor.id}, ${now})
   `;
   await writeCaseStatusHistory(decisionCase.id, decisionCase.status, toStatus, body.notes ?? `Decision: ${action}.`, actor.id);
+  if (decisionCase.created_by) {
+    await createNotificationForUser({
+      orgId: decisionCase.organization_id,
+      userId: decisionCase.created_by,
+      eventType: "CASE_DECIDED",
+      subjectType: "decision_case",
+      subjectId: decisionCase.id,
+      title: `Decision Case "${decisionCase.title}" was ${toStatus}`,
+      body: body.notes ?? null,
+    });
+  }
 
   const rows = await db.sql<DecisionCaseRow>`SELECT * FROM decision_cases WHERE id = ${decisionCase.id}`;
   return NextResponse.json(decisionCaseOut(rows[0]));

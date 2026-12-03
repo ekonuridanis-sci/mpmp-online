@@ -538,4 +538,30 @@ export const api = {
   updateDecisionActionStatus: (id: string, actionId: string, status: string) =>
     request<any>(`/decision-cases/${id}/actions/${actionId}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
   closeDecisionCase: (id: string) => request<any>(`/decision-cases/${id}/close`, { method: "POST" }),
+
+  verifyDecisionCase: (id: string, data: { kpi_code?: string; direction?: "HIGHER_IS_BETTER" | "LOWER_IS_BETTER" } = {}) =>
+    request<{ verification: any; effectiveness: any }>(`/decision-cases/${id}/verify`, { method: "POST", body: JSON.stringify(data) }),
+  getDecisionVerification: (id: string) => request<any>(`/decision-cases/${id}/verification`),
+  getDecisionEffectiveness: (id: string) => request<any>(`/decision-cases/${id}/effectiveness`),
+  listDecisionFeedback: (id: string) => request<any[]>(`/decision-cases/${id}/feedback`),
+  addDecisionFeedback: (id: string, data: { feedback_text: string; usefulness_rating?: number }) =>
+    request<any>(`/decision-cases/${id}/feedback`, { method: "POST", body: JSON.stringify(data) }),
+
+  listEscalationRules: () => request<any[]>("/command-center/escalation-rules"),
+  createEscalationRule: (data: { trigger_type: string; threshold_hours: number; description?: string }) =>
+    request<any>("/command-center/escalation-rules", { method: "POST", body: JSON.stringify(data) }),
+  updateEscalationRule: (id: string, data: { threshold_hours?: number; is_active?: boolean; description?: string | null }) =>
+    request<any>(`/command-center/escalation-rules/${id}`, { method: "PUT", body: JSON.stringify(data) }),
+  listEscalationEvents: (includeResolved = false) => request<any[]>(`/command-center/escalations${includeResolved ? "?include_resolved=true" : ""}`),
+  runEscalationEvaluation: () => request<{ new_events: number }>("/command-center/escalations/run", { method: "POST" }),
+  resolveEscalationEvent: (id: string, resolution_note?: string) =>
+    request<any>(`/command-center/escalations/${id}/resolve`, { method: "POST", body: JSON.stringify(resolution_note ? { resolution_note } : {}) }),
+
+  listNotifications: (unreadOnly = false) => request<any[]>(`/command-center/notifications${unreadOnly ? "?unread_only=true" : ""}`),
+  markNotificationRead: (id: string) => request<any>(`/command-center/notifications/${id}/read`, { method: "POST" }),
+
+  listOperationalInsights: () => request<any[]>("/command-center/insights"),
+  runInsightGeneration: () => request<{ new_insights: number }>("/command-center/insights/run", { method: "POST" }),
+
+  listDecisionKnowledge: () => request<any[]>("/command-center/knowledge"),
 };

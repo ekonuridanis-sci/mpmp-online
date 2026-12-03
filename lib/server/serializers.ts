@@ -2046,3 +2046,268 @@ export function decisionActionOut(a: DecisionActionRow) {
     updated_at: a.updated_at,
   };
 }
+
+// ---- Decision Support Phase C (batch 14, STEP17 Phase C equivalent) ----
+
+export interface DecisionVerificationRow {
+  id: string;
+  organization_id: string;
+  case_id: string;
+  action_id: string;
+  kpi_code: string;
+  completed_at: string | Date;
+  before_period_start: string | Date;
+  before_period_end: string | Date;
+  after_period_start: string | Date;
+  after_period_end: string | Date;
+  before_value: string | number | null;
+  before_points: number;
+  after_value: string | number | null;
+  after_points: number;
+  absolute_change: string | number | null;
+  relative_pct_change: string | number | null;
+  result: string;
+  narrative: string;
+  is_latest: boolean;
+  supersedes_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+  updated_by: string | null;
+}
+
+export function decisionVerificationOut(v: DecisionVerificationRow) {
+  return {
+    id: v.id,
+    case_id: v.case_id,
+    action_id: v.action_id,
+    kpi_code: v.kpi_code,
+    completed_at: v.completed_at,
+    before_period: { start: v.before_period_start, end: v.before_period_end },
+    after_period: { start: v.after_period_start, end: v.after_period_end },
+    before_value: v.before_value !== null ? Number(v.before_value) : null,
+    before_points: v.before_points,
+    after_value: v.after_value !== null ? Number(v.after_value) : null,
+    after_points: v.after_points,
+    absolute_change: v.absolute_change !== null ? Number(v.absolute_change) : null,
+    relative_pct_change: v.relative_pct_change !== null ? Number(v.relative_pct_change) : null,
+    result: v.result,
+    narrative: v.narrative,
+    is_latest: v.is_latest,
+    created_at: v.created_at,
+  };
+}
+
+export interface ImpactValue {
+  available: boolean;
+  value: number | null;
+  message: string;
+}
+
+export interface DecisionEffectivenessRow {
+  id: string;
+  organization_id: string;
+  case_id: string;
+  verification_id: string;
+  production_impact: ImpactValue;
+  maintenance_impact: ImpactValue;
+  energy_impact: ImpactValue;
+  emission_impact: ImpactValue;
+  is_latest: boolean;
+  supersedes_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function decisionEffectivenessOut(e: DecisionEffectivenessRow) {
+  return {
+    id: e.id,
+    case_id: e.case_id,
+    verification_id: e.verification_id,
+    production_impact: e.production_impact,
+    maintenance_impact: e.maintenance_impact,
+    energy_impact: e.energy_impact,
+    emission_impact: e.emission_impact,
+    is_latest: e.is_latest,
+    created_at: e.created_at,
+  };
+}
+
+export interface DecisionKnowledgeRow {
+  id: string;
+  organization_id: string;
+  case_id: string;
+  verification_id: string;
+  machine_id: string;
+  title: string;
+  issue_summary: string | null;
+  action_taken_summary: string;
+  outcome_summary: string;
+  result: string;
+  disclaimer: string;
+  is_latest: boolean;
+  supersedes_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function decisionKnowledgeOut(k: DecisionKnowledgeRow) {
+  return {
+    id: k.id,
+    case_id: k.case_id,
+    verification_id: k.verification_id,
+    machine_id: k.machine_id,
+    title: k.title,
+    issue_summary: k.issue_summary,
+    action_taken_summary: k.action_taken_summary,
+    outcome_summary: k.outcome_summary,
+    result: k.result,
+    disclaimer: k.disclaimer,
+    created_at: k.created_at,
+  };
+}
+
+export interface DecisionFeedbackRow {
+  id: string;
+  organization_id: string;
+  case_id: string;
+  feedback_text: string;
+  usefulness_rating: number | null;
+  is_informational_only: boolean;
+  is_demo: boolean;
+  created_at: string | Date;
+  created_by: string | null;
+}
+
+export function decisionFeedbackOut(f: DecisionFeedbackRow) {
+  return {
+    id: f.id,
+    case_id: f.case_id,
+    feedback_text: f.feedback_text,
+    usefulness_rating: f.usefulness_rating,
+    is_informational_only: f.is_informational_only,
+    created_at: f.created_at,
+  };
+}
+
+export interface EscalationRuleRow {
+  id: string;
+  organization_id: string;
+  trigger_type: string;
+  threshold_hours: number;
+  is_active: boolean;
+  description: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+  created_by: string | null;
+  updated_by: string | null;
+}
+
+export function escalationRuleOut(r: EscalationRuleRow) {
+  return {
+    id: r.id,
+    trigger_type: r.trigger_type,
+    threshold_hours: r.threshold_hours,
+    is_active: r.is_active,
+    description: r.description,
+    created_at: r.created_at,
+    updated_at: r.updated_at,
+  };
+}
+
+export interface EscalationEventRow {
+  id: string;
+  organization_id: string;
+  rule_id: string;
+  trigger_type: string;
+  subject_type: string;
+  subject_id: string;
+  subject_key: string;
+  message: string;
+  triggered_at: string | Date;
+  resolved_at: string | Date | null;
+  resolved_by: string | null;
+  resolution_note: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function escalationEventOut(e: EscalationEventRow) {
+  return {
+    id: e.id,
+    rule_id: e.rule_id,
+    trigger_type: e.trigger_type,
+    subject_type: e.subject_type,
+    subject_id: e.subject_id,
+    message: e.message,
+    triggered_at: e.triggered_at,
+    resolved_at: e.resolved_at,
+    resolved_by: e.resolved_by,
+    resolution_note: e.resolution_note,
+  };
+}
+
+export interface NotificationEventRow {
+  id: string;
+  organization_id: string;
+  user_id: string;
+  event_type: string;
+  channel: string;
+  dispatch_status: string;
+  subject_type: string;
+  subject_id: string;
+  title: string;
+  body: string | null;
+  read_at: string | Date | null;
+  is_demo: boolean;
+  created_at: string | Date;
+}
+
+export function notificationEventOut(n: NotificationEventRow) {
+  return {
+    id: n.id,
+    event_type: n.event_type,
+    channel: n.channel,
+    dispatch_status: n.dispatch_status,
+    subject_type: n.subject_type,
+    subject_id: n.subject_id,
+    title: n.title,
+    body: n.body,
+    read_at: n.read_at,
+    created_at: n.created_at,
+  };
+}
+
+export interface OperationalInsightRow {
+  id: string;
+  organization_id: string;
+  machine_id: string | null;
+  insight_type: string;
+  title: string;
+  narrative: string;
+  supporting_data: unknown;
+  generated_by: string;
+  is_latest: boolean;
+  supersedes_id: string | null;
+  is_demo: boolean;
+  created_at: string | Date;
+  updated_at: string | Date;
+}
+
+export function operationalInsightOut(i: OperationalInsightRow) {
+  return {
+    id: i.id,
+    machine_id: i.machine_id,
+    insight_type: i.insight_type,
+    title: i.title,
+    narrative: i.narrative,
+    supporting_data: i.supporting_data ?? null,
+    generated_by: i.generated_by,
+    created_at: i.created_at,
+  };
+}
