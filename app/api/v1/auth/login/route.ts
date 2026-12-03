@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
-import { verifyPassword, createAccessToken } from "@/lib/server/security";
+import { verifyPassword, createMfaChallengeToken } from "@/lib/server/security";
 import { errorResponse, withErrorHandling } from "@/lib/server/http";
-import { loadUserById } from "@/lib/server/auth-helpers";
+import { createSessionForUser, userOut } from "@/lib/server/auth-helpers";
 
 interface UserRow {
   id: string;
@@ -13,19 +13,6 @@ interface UserRow {
   is_active: boolean;
   failed_login_count: number;
   locked_until: string | null;
-}
-
-async function userOut(userId: string) {
-  const authUser = await loadUserById(userId);
-  if (!authUser) throw new Error("user disappeared after successful login");
-  return {
-    id: authUser.id,
-    email: authUser.email,
-    full_name: authUser.full_name,
-    organization_id: authUser.organization_id,
-    roles: authUser.roles,
-    permissions: [...authUser.permissions].sort(),
-  };
 }
 
 export const POST = withErrorHandling(async (req) => {
@@ -68,6 +55,16 @@ export const POST = withErrorHandling(async (req) => {
 
   await db.sql`UPDATE users SET failed_login_count = 0, locked_until = NULL, updated_at = now() WHERE id = ${user.id}`;
 
-  const token = await createAccessToken(user.id);
+  // MFA (batch 15): if this user has an ACTIVE enrollment, do not issue a
+  // real access token yet -- issue a short-lived challenge token instead
+  // and require a second call to /auth/mfa/challenge with a TOTP or
+  // recovery code before a session is actually created.
+  const mfaRows = await db.sql<{ id: string }>`SELECT id FROM mfa_enrollments WHERE user_id = ${user.id} AND status = 'ACTIVE'`;
+  if (mfaRows[0]) {
+    const challengeToken = await createMfaChallengeToken(user.id);
+    return NextResponse.json({ mfa_required: true, challenge_token: challengeToken });
+  }
+
+  const token = await createSessionForUser(user.id, req);
   return NextResponse.json({ access_token: token, user: await userOut(user.id) });
 });

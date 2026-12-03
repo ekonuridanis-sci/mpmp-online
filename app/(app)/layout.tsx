@@ -66,6 +66,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     { href: "/users", label: "Users", show: hasPerm("user.read") },
     { href: "/organizations", label: "Organizations", show: hasPerm("organization.read") },
     { href: "/settings", label: "Settings & API", show: hasPerm("settings.read") || hasPerm("security.api.manage") },
+    { href: "/account-security", label: "My Account Security", show: true },
     { href: "/audit-logs", label: "Audit Trail", show: hasPerm("audit.read") },
   ].filter((n) => n.show);
   const visibleRefNav = [
@@ -200,6 +201,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               <div>{user.roles?.join(", ")}</div>
               <button
                 onClick={() => {
+                  // batch 15: actually revoke the session server-side, not
+                  // just forget the token client-side. Best-effort -- a
+                  // failed revoke (e.g. token already expired) should
+                  // never block the user from leaving the app.
+                  api.logout().catch(() => {});
                   clearToken();
                   router.push("/login");
                 }}

@@ -10,19 +10,80 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  // MFA challenge step (batch 15): /auth/login returns {mfa_required:
+  // true, challenge_token} instead of a token when the account has ACTIVE
+  // MFA. The UI switches to a code-entry step and calls
+  // /auth/mfa/challenge with it, instead of completing login directly.
+  const [challengeToken, setChallengeToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
       const res = await api.login(email, password);
-      setToken(res.access_token);
-      router.push("/dashboard");
+      if ("mfa_required" in res) {
+        setChallengeToken(res.challenge_token);
+      } else {
+        setToken(res.access_token);
+        router.push("/dashboard");
+      }
     } catch (err: any) {
       setError(err.message || "Login failed");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function onSubmitMfa(e: React.FormEvent) {
+    e.preventDefault();
+    if (!challengeToken) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await api.mfaChallenge(challengeToken, mfaCode);
+      setToken(res.access_token);
+      router.push("/dashboard");
+    } catch (err: any) {
+      setError(err.message || "Verification failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (challengeToken) {
+    return (
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0f172a" }}>
+        <form onSubmit={onSubmitMfa} style={{ background: "#fff", padding: 32, borderRadius: 12, width: 360, boxShadow: "0 10px 30px rgba(0,0,0,0.3)" }}>
+          <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 4 }}>Two-factor authentication</h1>
+          <p style={{ color: "#64748b", marginBottom: 20, fontSize: 14 }}>Enter the 6-digit code from your authenticator app, or a recovery code.</p>
+          <input
+            value={mfaCode}
+            onChange={(e) => setMfaCode(e.target.value)}
+            placeholder="123456 or recovery code"
+            style={{ width: "100%", padding: 10, marginBottom: 14, border: "1px solid #cbd5e1", borderRadius: 6 }}
+            autoFocus
+            required
+          />
+          {error && <div style={{ color: "#dc2626", fontSize: 13, marginBottom: 10 }}>{error}</div>}
+          <button
+            type="submit"
+            disabled={loading}
+            style={{ width: "100%", padding: 10, background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}
+          >
+            {loading ? "Verifying..." : "Verify"}
+          </button>
+          <button
+            type="button"
+            onClick={() => { setChallengeToken(null); setMfaCode(""); setError(null); }}
+            style={{ width: "100%", padding: 8, background: "none", border: "none", color: "#64748b", marginTop: 10, cursor: "pointer", fontSize: 13 }}
+          >
+            Back to login
+          </button>
+        </form>
+      </div>
+    );
   }
 
   return (

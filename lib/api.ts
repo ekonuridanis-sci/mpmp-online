@@ -45,11 +45,23 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   login: (email: string, password: string) =>
-    request<{ access_token: string; user: any }>("/auth/login", {
+    request<{ access_token: string; user: any } | { mfa_required: true; challenge_token: string }>("/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     }),
   me: () => request<any>("/auth/me"),
+
+  // Authentication & Session Security (batch 15)
+  mfaChallenge: (challengeToken: string, code: string) =>
+    request<{ access_token: string; user: any }>("/auth/mfa/challenge", { method: "POST", body: JSON.stringify({ challenge_token: challengeToken, code }) }),
+  mfaStatus: () => request<{ status: string }>("/auth/mfa/status"),
+  mfaEnroll: () => request<{ secret: string; otpauth_uri: string; qr_code_data_url: string }>("/auth/mfa/enroll", { method: "POST" }),
+  mfaVerify: (code: string) => request<{ status: string; recovery_codes: string[] }>("/auth/mfa/verify", { method: "POST", body: JSON.stringify({ code }) }),
+  mfaDisable: (password: string) => request<{ status: string }>("/auth/mfa/disable", { method: "POST", body: JSON.stringify({ password }) }),
+  logout: () => request<void>("/auth/logout", { method: "POST" }),
+  listSessions: () => request<any[]>("/auth/sessions"),
+  revokeSession: (id: string) => request<void>(`/auth/sessions/${id}`, { method: "DELETE" }),
+  revokeOtherSessions: () => request<{ revoked_count: number }>("/auth/sessions/revoke-others", { method: "POST" }),
   dashboardSummary: () => request<any>("/dashboard/summary"),
   energySummary: () => request<any>("/energy/summary"),
   emissionsSummary: () => request<any>("/emissions/summary"),

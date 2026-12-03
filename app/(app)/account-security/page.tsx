@@ -1,0 +1,149 @@
+"use client";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+
+const btnStyle = { padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600, cursor: "pointer" } as const;
+const ghostBtnStyle = { padding: "6px 10px", background: "#fff", color: "#1e293b", border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, marginBottom: 10 } as const;
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20, maxWidth: 560 }}>
+      <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+// Authentication & Session Security (batch 15). Self-service only -- a
+// user manages their OWN MFA enrollment and OWN active sessions here.
+export default function AccountSecurityPage() {
+  const [mfaStatus, setMfaStatus] = useState<string | null>(null);
+  const [enrollment, setEnrollment] = useState<{ secret: string; qr_code_data_url: string } | null>(null);
+  const [verifyCode, setVerifyCode] = useState("");
+  const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+  const [disablePassword, setDisablePassword] = useState("");
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+
+  function load() {
+    api.mfaStatus().then((r) => setMfaStatus(r.status)).catch((e) => setError(e.message));
+    api.listSessions().then(setSessions).catch((e) => setError(e.message));
+  }
+  useEffect(load, []);
+
+  function flash(msg: string) { setInfo(msg); setError(null); }
+  function fail(e: any) { setError(e.message ?? String(e)); setInfo(null); }
+
+  async function startEnroll() {
+    try {
+      const r = await api.mfaEnroll();
+      setEnrollment(r);
+      setRecoveryCodes(null);
+      setError(null);
+    } catch (e: any) { fail(e); }
+  }
+
+  async function submitVerify() {
+    if (!verifyCode) return;
+    try {
+      const r = await api.mfaVerify(verifyCode);
+      setRecoveryCodes(r.recovery_codes);
+      setEnrollment(null);
+      setVerifyCode("");
+      setMfaStatus(r.status);
+      flash("Two-factor authentication is now active.");
+    } catch (e: any) { fail(e); }
+  }
+
+  async function submitDisable() {
+    if (!disablePassword) return;
+    try {
+      await api.mfaDisable(disablePassword);
+      setDisablePassword("");
+      setMfaStatus("NONE");
+      flash("Two-factor authentication disabled.");
+    } catch (e: any) { fail(e); }
+  }
+
+  async function revoke(id: string) {
+    try { await api.revokeSession(id); load(); } catch (e: any) { fail(e); }
+  }
+
+  async function revokeOthers() {
+    try {
+      const r = await api.revokeOtherSessions();
+      flash(`Revoked ${r.revoked_count} other session(s).`);
+      load();
+    } catch (e: any) { fail(e); }
+  }
+
+  return (
+    <div>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>My Account Security</h1>
+      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16, maxWidth: 560 }}>
+        Two-factor authentication and active sessions for your own account only.
+      </p>
+      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {info && <div style={{ color: "#047857", marginBottom: 12, fontSize: 13 }}>{info}</div>}
+
+      <Section title="Two-factor authentication (TOTP)">
+        {recoveryCodes ? (
+          <div>
+            <p style={{ fontSize: 13, color: "#92400e", background: "#fffbeb", border: "1px solid #fde68a", borderRadius: 8, padding: 12, marginBottom: 10 }}>
+              Save these recovery codes now -- each works once, and this is the only time they are shown. Use one if you lose access to your authenticator app.
+            </p>
+            <div style={{ fontFamily: "monospace", fontSize: 14, background: "#f1f5f9", padding: 12, borderRadius: 8, marginBottom: 10 }}>
+              {recoveryCodes.map((c) => (<div key={c}>{c}</div>))}
+            </div>
+            <button onClick={() => setRecoveryCodes(null)} style={ghostBtnStyle}>I&rsquo;ve saved these</button>
+          </div>
+        ) : mfaStatus === "ACTIVE" ? (
+          <div>
+            <p style={{ fontSize: 13, color: "#047857", marginBottom: 10 }}>Two-factor authentication is enabled on your account.</p>
+            <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Current password (required to disable)</label>
+            <input type="password" value={disablePassword} onChange={(e) => setDisablePassword(e.target.value)} style={inputStyle} />
+            <button onClick={submitDisable} style={{ ...btnStyle, background: "#dc2626" }}>Disable two-factor authentication</button>
+          </div>
+        ) : enrollment ? (
+          <div>
+            <p style={{ fontSize: 13, color: "#64748b", marginBottom: 10 }}>Scan this QR code with your authenticator app, then enter the 6-digit code it shows.</p>
+            <img src={enrollment.qr_code_data_url} alt="MFA QR code" width={180} height={180} style={{ marginBottom: 10, border: "1px solid #e2e8f0", borderRadius: 8 }} />
+            <p style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>Can&rsquo;t scan? Enter this secret manually: <span style={{ fontFamily: "monospace" }}>{enrollment.secret}</span></p>
+            <input value={verifyCode} onChange={(e) => setVerifyCode(e.target.value)} placeholder="123456" style={inputStyle} />
+            <button onClick={submitVerify} style={btnStyle}>Verify and activate</button>
+          </div>
+        ) : (
+          <div>
+            <p style={{ fontSize: 13, color: "#64748b", marginBottom: 10 }}>Not enabled. Adding a second factor means a stolen password alone can&rsquo;t sign in as you.</p>
+            <button onClick={startEnroll} style={btnStyle}>Set up two-factor authentication</button>
+          </div>
+        )}
+      </Section>
+
+      <Section title="Active sessions">
+        <button onClick={revokeOthers} style={{ ...ghostBtnStyle, marginBottom: 10 }}>Log out all other sessions</button>
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <tbody>
+            {sessions.map((s) => (
+              <tr key={s.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+                <td style={{ padding: 8, fontSize: 13 }}>
+                  {s.ip_address ?? "unknown IP"} <span style={{ color: "#94a3b8", fontSize: 11 }}>{s.user_agent ?? ""}</span>
+                  {s.is_current && <span style={{ color: "#2563eb", fontSize: 11, fontWeight: 600 }}> (this session)</span>}
+                  <div style={{ color: "#94a3b8", fontSize: 11 }}>Signed in {new Date(s.created_at).toLocaleString()}</div>
+                </td>
+                <td style={{ padding: 8, textAlign: "right" }}>
+                  {!s.is_current && <button onClick={() => revoke(s.id)} style={ghostBtnStyle}>Revoke</button>}
+                </td>
+              </tr>
+            ))}
+            {sessions.length === 0 && (
+              <tr><td style={{ padding: 8, fontSize: 13, color: "#94a3b8" }}>No active sessions.</td></tr>
+            )}
+          </tbody>
+        </table>
+      </Section>
+    </div>
+  );
+}

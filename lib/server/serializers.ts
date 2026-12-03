@@ -2299,6 +2299,31 @@ export interface OperationalInsightRow {
   updated_at: string | Date;
 }
 
+// Session Security (batch 15)
+export interface UserSessionRow {
+  id: string;
+  user_id: string;
+  jti: string | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  expires_at: string | Date;
+  last_used_at: string | Date | null;
+  revoked: boolean;
+  created_at: string | Date;
+}
+
+export function userSessionOut(s: UserSessionRow, currentJti: string) {
+  return {
+    id: s.id,
+    ip_address: s.ip_address,
+    user_agent: s.user_agent,
+    created_at: s.created_at,
+    last_used_at: s.last_used_at,
+    expires_at: s.expires_at,
+    is_current: s.jti === currentJti,
+  };
+}
+
 export function operationalInsightOut(i: OperationalInsightRow) {
   return {
     id: i.id,
