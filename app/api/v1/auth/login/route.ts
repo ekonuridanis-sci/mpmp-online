@@ -3,6 +3,7 @@ import { db } from "@/lib/server/db";
 import { verifyPassword, createMfaChallengeToken } from "@/lib/server/security";
 import { errorResponse, withErrorHandling } from "@/lib/server/http";
 import { createSessionForUser, userOut } from "@/lib/server/auth-helpers";
+import { getPasswordPolicy } from "@/lib/server/password-policy";
 
 interface UserRow {
   id: string;
@@ -41,11 +42,16 @@ export const POST = withErrorHandling(async (req) => {
     return errorResponse(423, "ACCOUNT_LOCKED", "Account temporarily locked");
   }
 
+  // Lockout threshold/duration (batch 16): previously hardcoded 5
+  // failures / 15 minutes inline here; now read from the configurable
+  // password policy (system default, overridable per organization).
+  const policy = await getPasswordPolicy(user.organization_id);
+
   const ok = await verifyPassword(password, user.password_hash);
   if (!ok) {
     const newCount = (user.failed_login_count || 0) + 1;
-    if (newCount >= 5) {
-      const lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    if (newCount >= policy.maxFailedAttempts) {
+      const lockedUntil = new Date(Date.now() + policy.lockoutDurationMinutes * 60 * 1000).toISOString();
       await db.sql`UPDATE users SET failed_login_count = ${newCount}, locked_until = ${lockedUntil}, updated_at = now() WHERE id = ${user.id}`;
     } else {
       await db.sql`UPDATE users SET failed_login_count = ${newCount}, updated_at = now() WHERE id = ${user.id}`;

@@ -13,6 +13,10 @@ export default function UsersPage() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Admin password reset (batch 16)
+  const [resetTargetId, setResetTargetId] = useState<string | null>(null);
+  const [resetPassword, setResetPassword] = useState("");
+
   function load() {
     api.listUsers().then(setUsers).catch((e) => setError(e.message));
   }
@@ -44,6 +48,19 @@ export default function UsersPage() {
     load();
   }
 
+  async function submitResetPassword(userId: string) {
+    setError(null);
+    setMessage(null);
+    try {
+      await api.resetUserPassword(userId, resetPassword);
+      setResetTargetId(null);
+      setResetPassword("");
+      setMessage("Password reset. All of that user's sessions have been signed out.");
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
+
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>Users</h1>
@@ -56,7 +73,7 @@ export default function UsersPage() {
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Full name</label>
           <input value={fullName} onChange={(e) => setFullName(e.target.value)}
             style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
-          <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Password (min 8 characters)</label>
+          <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Password</label>
           <input value={password} onChange={(e) => setPassword(e.target.value)} type="password"
             style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
           <label style={{ display: "block", fontSize: 13, marginBottom: 6 }}>Roles</label>
@@ -98,9 +115,31 @@ export default function UsersPage() {
                     </span>
                   </td>
                   <td style={{ padding: 12 }}>
-                    <button onClick={() => toggleActive(u)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
-                      {u.is_active ? "Disable" : "Enable"}
-                    </button>
+                    <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                      <button onClick={() => toggleActive(u)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
+                        {u.is_active ? "Disable" : "Enable"}
+                      </button>
+                      <button
+                        onClick={() => { setResetTargetId(resetTargetId === u.id ? null : u.id); setResetPassword(""); }}
+                        style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}
+                      >
+                        Reset password
+                      </button>
+                    </div>
+                    {resetTargetId === u.id && (
+                      <div style={{ display: "flex", gap: 6, marginTop: 8, alignItems: "center" }}>
+                        <input
+                          type="password"
+                          placeholder="New password"
+                          value={resetPassword}
+                          onChange={(e) => setResetPassword(e.target.value)}
+                          style={{ padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 12, width: 160 }}
+                        />
+                        <button onClick={() => submitResetPassword(u.id)} style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
+                          Set
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               ))}

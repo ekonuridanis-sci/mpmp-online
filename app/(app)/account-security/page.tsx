@@ -27,6 +27,11 @@ export default function AccountSecurityPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
+  // Change password (batch 16)
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
   function load() {
     api.mfaStatus().then((r) => setMfaStatus(r.status)).catch((e) => setError(e.message));
     api.listSessions().then(setSessions).catch((e) => setError(e.message));
@@ -71,6 +76,20 @@ export default function AccountSecurityPage() {
     try { await api.revokeSession(id); load(); } catch (e: any) { fail(e); }
   }
 
+  async function submitChangePassword() {
+    if (newPassword !== confirmPassword) {
+      fail({ message: "New password and confirmation do not match" });
+      return;
+    }
+    try {
+      await api.changePassword(currentPassword, newPassword);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      flash("Password changed. Your other sessions have been signed out; this one stays signed in.");
+    } catch (e: any) { fail(e); }
+  }
+
   async function revokeOthers() {
     try {
       const r = await api.revokeOtherSessions();
@@ -87,6 +106,16 @@ export default function AccountSecurityPage() {
       </p>
       {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
       {info && <div style={{ color: "#047857", marginBottom: 12, fontSize: 13 }}>{info}</div>}
+
+      <Section title="Change password">
+        <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Current password</label>
+        <input type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} style={inputStyle} />
+        <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>New password</label>
+        <input type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} style={inputStyle} />
+        <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Confirm new password</label>
+        <input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} style={inputStyle} />
+        <button onClick={submitChangePassword} style={btnStyle}>Change password</button>
+      </Section>
 
       <Section title="Two-factor authentication (TOTP)">
         {recoveryCodes ? (

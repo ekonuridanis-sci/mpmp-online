@@ -4,6 +4,7 @@ import { requirePermission, scopeOrgId } from "@/lib/server/auth-helpers";
 import { errorResponse, withErrorHandling, ApiError } from "@/lib/server/http";
 import { userOut, type UserRow } from "@/lib/server/serializers";
 import { hashPassword } from "@/lib/server/security";
+import { getPasswordPolicy, validatePasswordLength, recordPasswordHistory } from "@/lib/server/password-policy";
 
 async function rolesByUserIds(userIds: string[]): Promise<Record<string, string[]>> {
   if (userIds.length === 0) return {};
@@ -41,9 +42,6 @@ export const POST = withErrorHandling(async (req) => {
   if (!body.email || !body.full_name || !body.password) {
     return errorResponse(400, "INVALID_BODY", "email, full_name and password are required");
   }
-  if (body.password.length < 8) {
-    return errorResponse(400, "INVALID_BODY", "password must be at least 8 characters");
-  }
 
   const isSuperAdmin = actor.roles.includes("SUPER_ADMIN");
   const orgId = scopeOrgId(actor);
@@ -56,6 +54,15 @@ export const POST = withErrorHandling(async (req) => {
     }
     organizationId = orgId;
   }
+
+  // Password policy (batch 16): the minimum length used to be a hardcoded
+  // 8 characters here; now it's the configurable policy for the
+  // organization the new user is being created in (system default if
+  // that org has no override, or if the user is being created with no
+  // organization at all).
+  const policy = await getPasswordPolicy(organizationId);
+  const lengthError = validatePasswordLength(body.password, policy);
+  if (lengthError) return errorResponse(400, "INVALID_BODY", lengthError);
 
   const roleNames = body.role_names ?? [];
   let roleIds: { id: string; code: string }[] = [];
@@ -86,6 +93,7 @@ export const POST = withErrorHandling(async (req) => {
     INSERT INTO users (id, organization_id, email, full_name, password_hash, status, failed_login_count, is_active, created_at, updated_at, created_by, updated_by)
     VALUES (${id}, ${organizationId}, ${body.email}, ${body.full_name}, ${passwordHash}, 'ACTIVE', 0, true, ${now}, ${now}, ${actor.id}, ${actor.id})
   `;
+  await recordPasswordHistory(id, passwordHash);
   for (const r of roleIds) {
     await db.sql`INSERT INTO user_roles (user_id, role_id) VALUES (${id}, ${r.id})`;
   }

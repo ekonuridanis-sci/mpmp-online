@@ -62,6 +62,9 @@ export const api = {
   listSessions: () => request<any[]>("/auth/sessions"),
   revokeSession: (id: string) => request<void>(`/auth/sessions/${id}`, { method: "DELETE" }),
   revokeOtherSessions: () => request<{ revoked_count: number }>("/auth/sessions/revoke-others", { method: "POST" }),
+  // Password Policy & self-service password change (batch 16)
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<void>("/auth/change-password", { method: "POST", body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }) }),
   dashboardSummary: () => request<any>("/dashboard/summary"),
   energySummary: () => request<any>("/energy/summary"),
   emissionsSummary: () => request<any>("/emissions/summary"),
@@ -123,6 +126,8 @@ export const api = {
   deleteUser: (id: string) => request<void>(`/users/${id}`, { method: "DELETE" }),
   assignRoles: (id: string, roleNames: string[]) =>
     request<any>(`/users/${id}/roles`, { method: "POST", body: JSON.stringify({ role_names: roleNames }) }),
+  resetUserPassword: (id: string, newPassword: string) =>
+    request<void>(`/users/${id}/reset-password`, { method: "POST", body: JSON.stringify({ new_password: newPassword }) }),
   // Organizations
   listOrganizations: () => request<any[]>("/organizations"),
   createOrganization: (data: { name: string; code: string }) =>
