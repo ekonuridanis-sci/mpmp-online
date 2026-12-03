@@ -26,7 +26,7 @@ export const POST = withErrorHandling(async (req) => {
   const id = newId();
   await db.sql`
     INSERT INTO data_quality_scores (id, machine_id, period_start, period_end, overall_score, dimension_scores, status, is_latest, is_demo, created_at, created_by)
-    VALUES (${id}, ${machine.id}, ${body.period_start}, ${body.period_end}, ${overallScore}, ${JSON.stringify(dimensionScores)}::jsonb, ${status}, true, false, ${now}, ${actor.id})
+    VALUES (${id}, ${machine.id}, ${body.period_start}, ${body.period_end}, ${overallScore}, ${db.sql.json(dimensionScores)}, ${status}, true, false, ${now}, ${actor.id})
   `;
   const rows = await db.sql<DataQualityScoreRow>`SELECT * FROM data_quality_scores WHERE id = ${id}`;
   return NextResponse.json(dataQualityScoreOut(rows[0]), { status: 201 });

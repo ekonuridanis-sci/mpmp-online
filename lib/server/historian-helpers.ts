@@ -188,7 +188,7 @@ export async function runQualityChecks(orgId: string | null, machineId: string |
 
     await db.sql`
       UPDATE historian_measurements
-      SET quality_status = ${finalStatus}, validation_checks = ${JSON.stringify(checks)}::jsonb, checked_at = ${nowIso()}, updated_at = ${nowIso()}
+      SET quality_status = ${finalStatus}, validation_checks = ${db.sql.json(checks)}, checked_at = ${nowIso()}, updated_at = ${nowIso()}
       WHERE id = ${row.id}
     `;
   }

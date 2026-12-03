@@ -378,7 +378,7 @@ export async function getHealthWeights(orgId: string | null): Promise<HealthWeig
 export async function setHealthWeights(orgId: string | null, weights: HealthWeights, actorId: string): Promise<void> {
   if (orgId === null) {
     await db.sql`
-      UPDATE command_center_health_weights SET weights = ${JSON.stringify(weights)}::jsonb, updated_at = ${nowIso()}, updated_by = ${actorId}
+      UPDATE command_center_health_weights SET weights = ${db.sql.json(weights)}, updated_at = ${nowIso()}, updated_by = ${actorId}
       WHERE organization_id IS NULL
     `;
     return;
@@ -386,13 +386,13 @@ export async function setHealthWeights(orgId: string | null, weights: HealthWeig
   const existing = await db.sql<{ id: string }>`SELECT id FROM command_center_health_weights WHERE organization_id = ${orgId}`;
   if (existing[0]) {
     await db.sql`
-      UPDATE command_center_health_weights SET weights = ${JSON.stringify(weights)}::jsonb, updated_at = ${nowIso()}, updated_by = ${actorId}
+      UPDATE command_center_health_weights SET weights = ${db.sql.json(weights)}, updated_at = ${nowIso()}, updated_by = ${actorId}
       WHERE organization_id = ${orgId}
     `;
   } else {
     await db.sql`
       INSERT INTO command_center_health_weights (id, organization_id, weights, updated_at, updated_by)
-      VALUES (${newId()}, ${orgId}, ${JSON.stringify(weights)}::jsonb, ${nowIso()}, ${actorId})
+      VALUES (${newId()}, ${orgId}, ${db.sql.json(weights)}, ${nowIso()}, ${actorId})
     `;
   }
 }

@@ -82,9 +82,30 @@ function unsafeImpl<T = any>(query: string, params: unknown[] = []): Promise<T[]
   return withCauseShim(getClient().unsafe(query, params as any[]) as unknown as Promise<T[]>);
 }
 
-type SqlTag = typeof sqlTagImpl & { unsafe: typeof unsafeImpl };
+// For a jsonb/json column: wrap the JS value with this (and drop any
+// `::jsonb` cast from the SQL text) instead of interpolating
+// `JSON.stringify(value)` directly. Caught live, after the Railway
+// migration, while testing the Command Center health-weights save: when a
+// placeholder is immediately followed by `::jsonb` in the SQL text,
+// postgres.js (unlike the old @netlify/database/waddler driver) still
+// treats a plain JS string parameter as "just a string" and does not
+// know it's headed for a jsonb column -- so a pre-stringified value went
+// in, came back out, got stringified a second time, and the column ended
+// up holding a jsonb STRING SCALAR whose contents look like JSON, not a
+// real jsonb object/array. Reading it back then silently broke anything
+// that expected an object or did `Array.isArray(...)` on it (it's always
+// false on a string), with no thrown error to notice. `sql.json(value)`
+// is postgres.js's own correct, single-encoding way to pass a JS
+// value as a json/jsonb parameter, confirmed by writing then reading it
+// back against a throwaway Postgres before using it here.
+function jsonImpl(value: unknown) {
+  return getClient().json(value as any);
+}
+
+type SqlTag = typeof sqlTagImpl & { unsafe: typeof unsafeImpl; json: typeof jsonImpl };
 const sqlTag = sqlTagImpl as SqlTag;
 sqlTag.unsafe = unsafeImpl;
+sqlTag.json = jsonImpl;
 
 export const db = {
   get sql() {
