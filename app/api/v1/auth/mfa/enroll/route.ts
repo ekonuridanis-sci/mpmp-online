@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import QRCode from "qrcode";
 import { db, newId, nowIso } from "@/lib/server/db";
-import { getCurrentUser } from "@/lib/server/auth-helpers";
+import { getCurrentUser, requireHumanUser } from "@/lib/server/auth-helpers";
 import { errorResponse, withErrorHandling } from "@/lib/server/http";
 import { generateMfaSecret, buildMfaOtpauthUri } from "@/lib/server/security";
 
@@ -11,6 +11,7 @@ import { generateMfaSecret, buildMfaOtpauthUri } from "@/lib/server/security";
 // (requires password re-entry, see /mfa/disable) -- migration deviation #3.
 export const POST = withErrorHandling(async (req) => {
   const user = await getCurrentUser(req);
+  requireHumanUser(user); // batch 18: MFA is a human-identity concept, not an API key one
 
   const existing = await db.sql<{ status: string }>`SELECT status FROM mfa_enrollments WHERE user_id = ${user.id}`;
   if (existing[0]?.status === "ACTIVE") {

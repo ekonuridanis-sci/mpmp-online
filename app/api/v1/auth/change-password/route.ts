@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { db, nowIso } from "@/lib/server/db";
-import { getCurrentUser } from "@/lib/server/auth-helpers";
-import { errorResponse, withErrorHandling } from "@/lib/server/http";
+import { getCurrentUser, requireHumanUser } from "@/lib/server/auth-helpers";
+import { errorResponse, withErrorHandling, RateLimitError } from "@/lib/server/http";
 import { getPasswordPolicy, validatePasswordLength, isPasswordReused, recordPasswordHistory, hashPassword, verifyPassword } from "@/lib/server/password-policy";
+import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 
 // Self-service password change (batch 16) -- there was previously NO way
 // for a user to change their own password after account creation. Requires
@@ -16,6 +17,18 @@ import { getPasswordPolicy, validatePasswordLength, isPasswordReused, recordPass
 // user is using right now).
 export const POST = withErrorHandling(async (req) => {
   const user = await getCurrentUser(req);
+  requireHumanUser(user); // batch 18: an API key has no password of its own
+
+  // batch 18: this route has no account-lockout equivalent (unlike
+  // /auth/login) -- a stolen-but-live access token could otherwise be
+  // used to brute-force the current_password check indefinitely. Keyed
+  // by IP + user so one caller guessing against one account can't be
+  // drowned out by unrelated traffic to this same route.
+  const rl = checkRateLimit(`change-password:${getClientIp(req)}:${user.id}`, 10, 15 * 60_000);
+  if (!rl.allowed) {
+    throw new RateLimitError("Too many password change attempts, try again later", rl.retryAfterSeconds);
+  }
+
   const body = (await req.json()) as { current_password?: string; new_password?: string };
   if (!body.current_password || !body.new_password) {
     return errorResponse(400, "INVALID_BODY", "current_password and new_password are required");

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, nowIso } from "@/lib/server/db";
-import { getCurrentUser } from "@/lib/server/auth-helpers";
+import { getCurrentUser, requireHumanUser } from "@/lib/server/auth-helpers";
 import { errorResponse, withErrorHandling } from "@/lib/server/http";
 import { verifyPassword } from "@/lib/server/security";
 
@@ -8,6 +8,7 @@ import { verifyPassword } from "@/lib/server/security";
 // fully-compromised bearer token alone cannot turn off a user's own MFA.
 export const POST = withErrorHandling(async (req) => {
   const user = await getCurrentUser(req);
+  requireHumanUser(user); // batch 18: MFA is a human-identity concept, not an API key one
   const body = (await req.json()) as { password?: string };
   if (!body.password) return errorResponse(400, "INVALID_BODY", "password is required");
 

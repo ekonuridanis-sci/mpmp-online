@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/server/db";
 import { verifyPassword, createMfaChallengeToken } from "@/lib/server/security";
-import { errorResponse, withErrorHandling } from "@/lib/server/http";
+import { RateLimitError, errorResponse, withErrorHandling } from "@/lib/server/http";
 import { createSessionForUser, userOut } from "@/lib/server/auth-helpers";
 import { getPasswordPolicy } from "@/lib/server/password-policy";
+import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 
 interface UserRow {
   id: string;
@@ -17,6 +18,16 @@ interface UserRow {
 }
 
 export const POST = withErrorHandling(async (req) => {
+  // batch 18: per-account lockout (below) stops guessing ONE account's
+  // password, but does nothing against spraying many different emails
+  // from one source -- the classic credential-stuffing pattern. This is
+  // the complementary per-IP guard, generous enough not to trip a real
+  // office/NAT during a normal login rush.
+  const ipCheck = checkRateLimit(`login:${getClientIp(req)}`, 30, 10 * 60_000);
+  if (!ipCheck.allowed) {
+    throw new RateLimitError("Too many login attempts from this address, try again later", ipCheck.retryAfterSeconds);
+  }
+
   let body: { email?: string; password?: string };
   try {
     body = await req.json();

@@ -2,13 +2,23 @@ import { NextResponse } from "next/server";
 import { db, nowIso } from "@/lib/server/db";
 import { decodeToken, verifyMfaCode, verifyRecoveryCode } from "@/lib/server/security";
 import { createSessionForUser, userOut } from "@/lib/server/auth-helpers";
-import { errorResponse, withErrorHandling } from "@/lib/server/http";
+import { RateLimitError, errorResponse, withErrorHandling } from "@/lib/server/http";
+import { checkRateLimit, getClientIp } from "@/lib/server/rate-limit";
 
 // Redeems the short-lived challenge token /auth/login issued for a user
 // with ACTIVE MFA (batch 15), plus either a real TOTP code or a single-use
 // recovery code, and only then mints a real session -- same response
 // shape as a normal /auth/login success.
 export const POST = withErrorHandling(async (req) => {
+  // batch 18: unlike /auth/login, this endpoint had NO throttling at all
+  // -- a real risk given the small search space of a 6-digit TOTP code.
+  // A per-IP guard against garbage/flooding requests, checked before
+  // even parsing the body.
+  const ipCheck = checkRateLimit(`mfa-challenge:${getClientIp(req)}`, 30, 10 * 60_000);
+  if (!ipCheck.allowed) {
+    throw new RateLimitError("Too many attempts from this address, try again later", ipCheck.retryAfterSeconds);
+  }
+
   const body = (await req.json()) as { challenge_token?: string; code?: string };
   if (!body.challenge_token || !body.code) {
     return errorResponse(400, "INVALID_BODY", "challenge_token and code are required");
@@ -22,6 +32,15 @@ export const POST = withErrorHandling(async (req) => {
   }
   if (payload.type !== "mfa_challenge") {
     return errorResponse(401, "INVALID_TOKEN", "Invalid or expired challenge");
+  }
+
+  // The tighter, more important guard: per-VICTIM, so an attacker can't
+  // dodge the IP limit above by spreading code guesses across many
+  // source IPs against the one challenge_token (and therefore the one
+  // user) they're actually targeting.
+  const userCheck = checkRateLimit(`mfa-challenge-user:${payload.sub}`, 10, 10 * 60_000);
+  if (!userCheck.allowed) {
+    throw new RateLimitError("Too many attempts for this account, try again later", userCheck.retryAfterSeconds);
   }
 
   const rows = await db.sql<{ secret: string; status: string }>`SELECT secret, status FROM mfa_enrollments WHERE user_id = ${payload.sub}`;

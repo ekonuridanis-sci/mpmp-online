@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db, newId, nowIso } from "@/lib/server/db";
-import { getCurrentUser } from "@/lib/server/auth-helpers";
+import { getCurrentUser, requireHumanUser } from "@/lib/server/auth-helpers";
 import { errorResponse, withErrorHandling } from "@/lib/server/http";
 import { verifyMfaCode, generateRecoveryCodes, hashRecoveryCode } from "@/lib/server/security";
 
@@ -10,6 +10,7 @@ import { verifyMfaCode, generateRecoveryCodes, hashRecoveryCode } from "@/lib/se
 // hashes are ever stored.
 export const POST = withErrorHandling(async (req) => {
   const user = await getCurrentUser(req);
+  requireHumanUser(user); // batch 18: MFA is a human-identity concept, not an API key one
   const body = (await req.json()) as { code?: string };
   if (!body.code) return errorResponse(400, "INVALID_BODY", "code is required");
 

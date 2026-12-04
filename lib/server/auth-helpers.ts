@@ -1,6 +1,8 @@
 import { db, newId, nowIso } from "./db";
 import { decodeToken, createAccessToken } from "./security";
-import { ApiError } from "./http";
+import { ApiError, RateLimitError } from "./http";
+import { keyPrefixOf, verifyApiKey } from "./api-keys";
+import { checkRateLimit, getClientIp, ipInRange } from "./rate-limit";
 
 export interface AuthUser {
   id: string;
@@ -12,9 +14,17 @@ export interface AuthUser {
   permissions: string[];
   /** The access token's own jti -- batch 15, used by /auth/logout to revoke exactly this session. */
   sessionJti: string;
+  /**
+   * batch 18: "session" for a normal signed-in user (JWT + user_sessions
+   * row); "api_key" for a machine/integration caller authenticated via
+   * api_keys. Several self-service, identity-specific endpoints (change
+   * password, MFA, session management) only make sense for a real human
+   * and reject an api_key caller via requireHumanUser() below.
+   */
+  authMethod: "session" | "api_key";
 }
 
-export async function loadUserById(userId: string): Promise<Omit<AuthUser, "sessionJti"> | null> {
+export async function loadUserById(userId: string): Promise<Omit<AuthUser, "sessionJti" | "authMethod"> | null> {
   const rows = await db.sql<{
     id: string;
     organization_id: string | null;
@@ -54,11 +64,25 @@ export async function getCurrentUser(req: Request): Promise<AuthUser> {
     throw new ApiError(401, "UNAUTHENTICATED", "Missing credentials");
   }
   const token = authHeader.slice(7).trim();
-  let payload: { sub: string; type?: string; jti?: string };
+
+  // batch 18: try a real JWT session token first -- the overwhelming
+  // majority of traffic (every browser/UI request). An API key
+  // (generateApiKey() in api-keys.ts -- 32 random bytes, base64url, no
+  // dots) is not a well-formed JWT and decodeToken() throws on it, so
+  // that failure falls through to the API-key path below instead of
+  // failing the request outright. This keeps both credential kinds on
+  // the same `Authorization: Bearer <value>` header/shape, matching the
+  // STEP1 blueprint's API design table ("JWT ... untuk pengguna; API key
+  // untuk mesin/integrasi") without inventing a second header convention.
+  let payload: { sub: string; type?: string; jti?: string } | null = null;
   try {
     payload = (await decodeToken(token)) as { sub: string; type?: string; jti?: string };
   } catch {
-    throw new ApiError(401, "INVALID_TOKEN", "Invalid or expired token");
+    payload = null;
+  }
+
+  if (!payload) {
+    return authenticateApiKey(req, token);
   }
 
   // An mfa_challenge token must never be accepted as a bearer access
@@ -82,7 +106,109 @@ export async function getCurrentUser(req: Request): Promise<AuthUser> {
   if (!user) {
     throw new ApiError(401, "UNAUTHENTICATED", "User not found or inactive");
   }
-  return { ...user, sessionJti: payload.jti };
+  return { ...user, sessionJti: payload.jti, authMethod: "session" };
+}
+
+interface ApiKeyAuthRow {
+  id: string;
+  key_hash: string;
+  scopes: unknown;
+  expires_at: string | null;
+  revoked_at: string | null;
+  rate_limit_override: number | null;
+  allowed_ip_ranges: unknown;
+  organization_id: string;
+  client_name: string;
+  client_is_active: boolean;
+  client_deleted_at: string | null;
+}
+
+const DEFAULT_API_KEY_RATE_LIMIT_PER_MINUTE = Number(process.env.API_KEY_DEFAULT_RATE_LIMIT_PER_MINUTE) || 60;
+
+// batch 18: makes api_keys (created/rotated/revoked since the "Add Users,
+// Organizations, Settings & API Key management modules" batch, commit
+// 00ed9de) actually able to authenticate a request. Until this, the
+// entire feature was management-surface-only: an admin could create a
+// key in Settings and be shown the raw value exactly once, but no code
+// path anywhere ever accepted that value back -- every call made with it
+// failed 401 UNAUTHENTICATED, indistinguishable from a typo. See the
+// batch 18 delivery report for the full writeup of this gap.
+async function authenticateApiKey(req: Request, rawKey: string): Promise<AuthUser> {
+  if (!rawKey) throw new ApiError(401, "INVALID_TOKEN", "Invalid or expired token");
+
+  // key_prefix narrows the search (it has its own index); it is NOT
+  // guaranteed unique by itself (10 characters out of a 256-bit random
+  // value -- collisions are vanishingly unlikely but not impossible by
+  // construction), so every row sharing the prefix is still checked with
+  // a real, timing-safe hash comparison (verifyApiKey) before any is
+  // trusted. Never a bare `WHERE key_hash = <derived hash>` substitute
+  // for that check.
+  const prefix = keyPrefixOf(rawKey);
+  const rows = await db.sql<ApiKeyAuthRow>`
+    SELECT k.id, k.key_hash, k.scopes, k.expires_at, k.revoked_at, k.rate_limit_override, k.allowed_ip_ranges,
+           c.organization_id, c.name AS client_name, c.is_active AS client_is_active, c.deleted_at AS client_deleted_at
+    FROM api_keys k JOIN api_clients c ON c.id = k.api_client_id
+    WHERE k.key_prefix = ${prefix}
+  `;
+  const match = rows.find((r) => verifyApiKey(rawKey, r.key_hash));
+  if (!match) throw new ApiError(401, "INVALID_TOKEN", "Invalid or expired token");
+
+  if (match.revoked_at) throw new ApiError(401, "INVALID_TOKEN", "API key has been revoked");
+  if (match.expires_at && new Date(match.expires_at).getTime() < Date.now()) {
+    throw new ApiError(401, "INVALID_TOKEN", "API key has expired");
+  }
+  if (match.client_deleted_at || !match.client_is_active) {
+    throw new ApiError(401, "INVALID_TOKEN", "API client is inactive");
+  }
+
+  const ranges = Array.isArray(match.allowed_ip_ranges) ? (match.allowed_ip_ranges as string[]) : [];
+  if (ranges.length > 0) {
+    const ip = getClientIp(req);
+    if (ip === "unknown" || !ranges.some((range) => ipInRange(ip, range))) {
+      throw new ApiError(403, "FORBIDDEN", "Caller IP is not within this API key's allowed range");
+    }
+  }
+
+  // The per-key rate_limit_override column existed since the key was
+  // first portable (create/rotate both already stored it) but, like
+  // authentication itself, was never actually enforced anywhere -- this
+  // is the other half of finishing this feature, not a new column.
+  const limit = match.rate_limit_override ?? DEFAULT_API_KEY_RATE_LIMIT_PER_MINUTE;
+  const rl = checkRateLimit(`apikey:${match.id}`, limit, 60_000);
+  if (!rl.allowed) {
+    throw new RateLimitError("API key rate limit exceeded", rl.retryAfterSeconds);
+  }
+
+  await db.sql`UPDATE api_keys SET last_used_at = now() WHERE id = ${match.id}`;
+
+  const scopes = Array.isArray(match.scopes) ? (match.scopes as string[]) : [];
+  return {
+    id: match.id,
+    organization_id: match.organization_id,
+    // Synthetic, display-only identity -- there is no users row behind an
+    // API key. requireHumanUser() below blocks the handful of routes
+    // (change-password, MFA, session management) that assume otherwise.
+    email: `apikey:${match.client_name}`,
+    full_name: match.client_name,
+    is_active: true,
+    roles: [],
+    permissions: scopes,
+    sessionJti: `api_key:${match.id}`,
+    authMethod: "api_key",
+  };
+}
+
+/**
+ * Guards the handful of identity-specific self-service endpoints (own
+ * password change, MFA enroll/verify/disable/status, session
+ * list/revoke/logout) that assume `user.id` is a real row in `users` and
+ * make no sense for a machine caller in the first place. An API key has
+ * no password to change and no sessions of its own to list.
+ */
+export function requireHumanUser(user: AuthUser): void {
+  if (user.authMethod === "api_key") {
+    throw new ApiError(403, "FORBIDDEN", "API keys cannot be used for this action");
+  }
 }
 
 export function hasPermission(user: AuthUser, code: string): boolean {
@@ -106,9 +232,9 @@ export function scopeOrgId(user: AuthUser): string | null {
 const ACCESS_TOKEN_EXPIRE_MINUTES = 60;
 
 function clientMeta(req: Request): { ip: string | null; userAgent: string | null } {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || null;
+  const ip = getClientIp(req);
   const userAgent = req.headers.get("user-agent");
-  return { ip, userAgent };
+  return { ip: ip === "unknown" ? null : ip, userAgent };
 }
 
 // Shared by /auth/login (non-MFA path) and /auth/mfa/challenge (batch 15)
