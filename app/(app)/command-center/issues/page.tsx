@@ -20,12 +20,12 @@ const ISSUE_TRANSITIONS: Record<string, string[]> = {
   DISMISSED: ["REOPENED"],
 };
 
-const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
-const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { padding: 6, border: "1px solid var(--border)", borderRadius: 6 } as const;
+const btnStyle = { padding: "6px 10px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -34,19 +34,19 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function SeverityBadge({ severity }: { severity: string }) {
   const map: Record<string, { bg: string; color: string }> = {
-    LOW: { bg: "#f1f5f9", color: "#475569" },
-    MEDIUM: { bg: "#eff6ff", color: "#1d4ed8" },
-    HIGH: { bg: "#fffbeb", color: "#92400e" },
-    CRITICAL: { bg: "#fef2f2", color: "#b91c1c" },
+    LOW: { bg: "var(--surface-hover)", color: "var(--text-secondary)" },
+    MEDIUM: { bg: "var(--info-bg)", color: "var(--info)" },
+    HIGH: { bg: "var(--warning-bg)", color: "var(--warning)" },
+    CRITICAL: { bg: "var(--error-bg)", color: "var(--error)" },
   };
   const c = map[severity] ?? map.MEDIUM;
   return <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 999, background: c.bg, color: c.color }}>{severity}</span>;
 }
 
 function PriorityBadge({ band }: { band: string | null }) {
-  if (!band) return <span style={{ color: "#94a3b8", fontSize: 11 }}>not prioritized</span>;
-  const map: Record<string, string> = { P1_CRITICAL: "#b91c1c", P2_HIGH: "#c2410c", P3_MEDIUM: "#92400e", P4_LOW: "#1d4ed8", P5_MONITOR: "#475569" };
-  return <span style={{ fontSize: 11, fontWeight: 700, color: map[band] ?? "#475569" }}>{band}</span>;
+  if (!band) return <span style={{ color: "var(--text-muted)", fontSize: 11 }}>not prioritized</span>;
+  const map: Record<string, string> = { P1_CRITICAL: "var(--error)", P2_HIGH: "var(--warning)", P3_MEDIUM: "var(--warning)", P4_LOW: "var(--info)", P5_MONITOR: "var(--text-secondary)" };
+  return <span style={{ fontSize: 11, fontWeight: 700, color: map[band] ?? "var(--text-secondary)" }}>{band}</span>;
 }
 
 export default function OperationalIssuesPage() {
@@ -119,12 +119,12 @@ export default function OperationalIssuesPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Operational Issues</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         9 statuses instead of the original&apos;s 13 (see the Command Center page for the full disclosure). Status
         history is append-only. Correlations are computed fresh every time you open an issue and are always hedged
         language (&ldquo;may be related&rdquo;) -- never an unhedged causal claim.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <Section title="Open a manual issue">
@@ -159,7 +159,7 @@ export default function OperationalIssuesPage() {
       <Section title="Issues">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ textAlign: "left", color: "#64748b" }}>
+            <tr style={{ textAlign: "left", color: "var(--text-muted)" }}>
               <th style={{ padding: "4px 0" }}>Title</th>
               <th>Machine</th>
               <th>Severity</th>
@@ -170,24 +170,24 @@ export default function OperationalIssuesPage() {
           </thead>
           <tbody>
             {issues.map((i) => (
-              <tr key={i.id} style={{ borderTop: "1px solid #f1f5f9", cursor: "pointer" }} onClick={() => openDetail(i.id)}>
+              <tr key={i.id} style={{ borderTop: "1px solid var(--border)", cursor: "pointer" }} onClick={() => openDetail(i.id)}>
                 <td style={{ padding: "6px 0" }}>{i.title}</td>
-                <td style={{ color: "#94a3b8" }}>{machineLabel(i.machine_id)}</td>
+                <td style={{ color: "var(--text-muted)" }}>{machineLabel(i.machine_id)}</td>
                 <td><SeverityBadge severity={i.severity} /></td>
                 <td>{i.status}</td>
                 <td><PriorityBadge band={i.priority_band} /></td>
-                <td style={{ color: "#94a3b8" }}>{new Date(i.opened_at).toLocaleString()}</td>
+                <td style={{ color: "var(--text-muted)" }}>{new Date(i.opened_at).toLocaleString()}</td>
               </tr>
             ))}
           </tbody>
         </table>
-        {issues.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 8 }}>No issues match these filters. Try &ldquo;Sync issues&rdquo; on the Command Center page.</p>}
+        {issues.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 8 }}>No issues match these filters. Try &ldquo;Sync issues&rdquo; on the Command Center page.</p>}
       </Section>
 
       {detail && (
         <Section title={`Issue: ${detail.title}`}>
-          <p style={{ fontSize: 13, color: "#475569", marginBottom: 8 }}>{detail.description ?? "No description."}</p>
-          <div style={{ display: "flex", gap: 16, fontSize: 12, color: "#64748b", marginBottom: 12 }}>
+          <p style={{ fontSize: 13, color: "var(--text-secondary)", marginBottom: 8 }}>{detail.description ?? "No description."}</p>
+          <div style={{ display: "flex", gap: 16, fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>
             <span>Status: <strong>{detail.status}</strong></span>
             <span>Severity: <SeverityBadge severity={detail.severity} /></span>
             <span>Priority: <PriorityBadge band={detail.priority_band} /> {detail.priority_score !== null && `(score ${detail.priority_score}, confidence ${detail.priority_confidence}%)`}</span>
@@ -199,25 +199,25 @@ export default function OperationalIssuesPage() {
             {(ISSUE_TRANSITIONS[detail.status] ?? []).map((s) => (
               <button key={s} onClick={() => transition(s)} style={btnStyle}>-&gt; {s}</button>
             ))}
-            <button onClick={prioritize} style={{ ...btnStyle, background: "#fff", color: "#1e293b", border: "1px solid #cbd5e1" }}>Re-run priority</button>
+            <button onClick={prioritize} style={{ ...btnStyle, background: "var(--surface)", color: "var(--text-primary)", border: "1px solid var(--border)" }}>Re-run priority</button>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
             <div>
               <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Status history</h3>
               {detail.status_history.map((h: any) => (
-                <div key={h.id} style={{ fontSize: 12, color: "#475569", borderBottom: "1px solid #f1f5f9", padding: "4px 0" }}>
+                <div key={h.id} style={{ fontSize: 12, color: "var(--text-secondary)", borderBottom: "1px solid var(--border)", padding: "4px 0" }}>
                   {h.from_status ?? "(created)"} -&gt; <strong>{h.to_status}</strong> -- {new Date(h.changed_at).toLocaleString()}
-                  {h.note && <div style={{ color: "#94a3b8" }}>{h.note}</div>}
+                  {h.note && <div style={{ color: "var(--text-muted)" }}>{h.note}</div>}
                 </div>
               ))}
             </div>
             <div>
               <h3 style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Correlations (computed fresh, hedged language only)</h3>
-              {detail.correlations.length === 0 && <p style={{ color: "#94a3b8", fontSize: 12 }}>No correlated issues found.</p>}
+              {detail.correlations.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 12 }}>No correlated issues found.</p>}
               {detail.correlations.map((c: any, idx: number) => (
-                <div key={idx} style={{ fontSize: 12, color: "#475569", borderBottom: "1px solid #f1f5f9", padding: "4px 0" }}>
-                  <span style={{ color: "#94a3b8" }}>[{c.correlation_type} -- {c.confidence_band}]</span> {c.narrative}
+                <div key={idx} style={{ fontSize: 12, color: "var(--text-secondary)", borderBottom: "1px solid var(--border)", padding: "4px 0" }}>
+                  <span style={{ color: "var(--text-muted)" }}>[{c.correlation_type} -- {c.confidence_band}]</span> {c.narrative}
                 </div>
               ))}
             </div>

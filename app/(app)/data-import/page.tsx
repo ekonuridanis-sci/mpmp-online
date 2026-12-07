@@ -27,8 +27,8 @@ export default function DataImportPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>Data Import</h1>
-      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", maxWidth: 560 }}>
-        <p style={{ fontSize: 13, color: "#64748b", marginBottom: 16 }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", maxWidth: 560 }}>
+        <p style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 16 }}>
           Upload a daily boiler data sheet (one row per day). Each valid row becomes a real
           measurement batch, validated and calculated automatically.
         </p>
@@ -47,26 +47,26 @@ export default function DataImportPage() {
                 URL.revokeObjectURL(url);
               });
           }}
-          style={{ display: "inline-block", marginBottom: 16, color: "#2563eb", fontWeight: 600, textDecoration: "none", fontSize: 13 }}
+          style={{ display: "inline-block", marginBottom: 16, color: "var(--gold-bright)", fontWeight: 600, textDecoration: "none", fontSize: 13 }}
         >
           Download template (.xlsx) &darr;
         </a>
         <br />
         <input type="file" accept=".xlsx" ref={fileInput} style={{ marginBottom: 12 }} />
         <br />
-        <button onClick={onUpload} disabled={busy} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+        <button onClick={onUpload} disabled={busy} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
           {busy ? "Uploading..." : "Upload & import"}
         </button>
 
-        {error && <div style={{ color: "#dc2626", marginTop: 12, fontSize: 13 }}>{error}</div>}
+        {error && <div style={{ color: "var(--error)", marginTop: 12, fontSize: 13 }}>{error}</div>}
         {result && (
           <div style={{ marginTop: 16 }}>
             <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13 }}>{result.summary}</div>
             {result.created_batches.map((b: any) => (
-              <div key={b.batch_id} style={{ fontSize: 12, color: "#16a34a" }}>Row {b.row}: {b.machine_code} -- {b.batch_code} imported &amp; calculated</div>
+              <div key={b.batch_id} style={{ fontSize: 12, color: "var(--success)" }}>Row {b.row}: {b.machine_code} -- {b.batch_code} imported &amp; calculated</div>
             ))}
             {result.errors.map((e: any, i: number) => (
-              <div key={i} style={{ fontSize: 12, color: "#dc2626" }}>Row {e.row}: {e.error}</div>
+              <div key={i} style={{ fontSize: 12, color: "var(--error)" }}>Row {e.row}: {e.error}</div>
             ))}
           </div>
         )}

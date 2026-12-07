@@ -5,12 +5,12 @@ import { api } from "@/lib/api";
 const BUCKET_SIZES = ["HOUR", "DAY"];
 const METHODS = ["AVG", "MIN", "MAX", "SUM", "LAST"];
 
-const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
-const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { padding: 6, border: "1px solid var(--border)", borderRadius: 6 } as const;
+const btnStyle = { padding: "6px 10px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -19,11 +19,11 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function QualityBadge({ status }: { status: string }) {
   const map: Record<string, { bg: string; color: string }> = {
-    VALID: { bg: "#ecfdf5", color: "#047857" },
-    VALID_WITH_WARNING: { bg: "#fffbeb", color: "#92400e" },
-    INVALID: { bg: "#fef2f2", color: "#b91c1c" },
-    UNDER_REVIEW: { bg: "#f1f5f9", color: "#475569" },
-    ESTIMATED: { bg: "#eff6ff", color: "#1d4ed8" },
+    VALID: { bg: "var(--success-bg)", color: "var(--success)" },
+    VALID_WITH_WARNING: { bg: "var(--warning-bg)", color: "var(--warning)" },
+    INVALID: { bg: "var(--error-bg)", color: "var(--error)" },
+    UNDER_REVIEW: { bg: "var(--surface-hover)", color: "var(--text-secondary)" },
+    ESTIMATED: { bg: "var(--info-bg)", color: "var(--info)" },
   };
   const c = map[status] ?? map.UNDER_REVIEW;
   return <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 999, background: c.bg, color: c.color }}>{status}</span>;
@@ -101,15 +101,15 @@ export default function HistorianPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Industrial Historian</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         A source-agnostic view of readings, consolidated from the existing measurements/import data (the
         &ldquo;Sync&rdquo; button) plus direct manual entries. This is a trimmed foundation port of the original&apos;s
         much larger Historian + Data Warehouse subsystem -- no reconciliation engine, dimensional warehouse, lineage
         or retention in this batch. &ldquo;Raw&rdquo; and &ldquo;validated&rdquo; are the same row, two different
         moments: a quality check only ever updates the status, never the value.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
-      {syncResult && <div style={{ color: "#047857", marginBottom: 12, fontSize: 13 }}>{syncResult}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {syncResult && <div style={{ color: "var(--success)", marginBottom: 12, fontSize: 13 }}>{syncResult}</div>}
 
       <Section title="Filters">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -127,7 +127,7 @@ export default function HistorianPage() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <Section title="Manual entry">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Requires a machine and parameter selected above. This is this ported platform&apos;s stand-in for the
             original&apos;s IoT adapter, since no live ingestion pipeline exists here.
           </p>
@@ -150,7 +150,7 @@ export default function HistorianPage() {
             <input type="datetime-local" value={aggTo} onChange={(e) => setAggTo(e.target.value)} style={inputStyle} />
             <button onClick={computeAgg} style={btnStyle} disabled={!machineId || !parameterId || !aggFrom || !aggTo}>Compute</button>
           </div>
-          <p style={{ color: "#94a3b8", fontSize: 12 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12 }}>
             SUM is only allowed for parameters flagged cumulative (e.g. fuel consumption, steam production) -- a
             temperature or pressure parameter will cleanly reject SUM rather than produce a meaningless total.
           </p>
@@ -160,7 +160,7 @@ export default function HistorianPage() {
       <Section title="Readings">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ textAlign: "left", color: "#64748b" }}>
+            <tr style={{ textAlign: "left", color: "var(--text-muted)" }}>
               <th style={{ padding: "4px 0" }}>Recorded at</th>
               <th>Source</th>
               <th>Value</th>
@@ -169,23 +169,23 @@ export default function HistorianPage() {
           </thead>
           <tbody>
             {measurements.map((m) => (
-              <tr key={m.id} style={{ borderTop: "1px solid #f1f5f9" }}>
+              <tr key={m.id} style={{ borderTop: "1px solid var(--border)" }}>
                 <td style={{ padding: "4px 0" }}>{new Date(m.recorded_at).toLocaleString()}</td>
-                <td style={{ color: "#94a3b8" }}>{m.source_type}</td>
+                <td style={{ color: "var(--text-muted)" }}>{m.source_type}</td>
                 <td>{m.raw_value ?? "--"}</td>
                 <td><QualityBadge status={m.quality_status} /></td>
               </tr>
             ))}
           </tbody>
         </table>
-        {measurements.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 8 }}>No readings yet -- select a machine, then Sync or add a manual entry.</p>}
+        {measurements.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 8 }}>No readings yet -- select a machine, then Sync or add a manual entry.</p>}
       </Section>
 
       {parameterId && (
         <Section title={`Aggregates -- ${parameterLabel(parameterId)}`}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-              <tr style={{ textAlign: "left", color: "#64748b" }}>
+              <tr style={{ textAlign: "left", color: "var(--text-muted)" }}>
                 <th style={{ padding: "4px 0" }}>Bucket</th>
                 <th>Method</th>
                 <th>Value</th>
@@ -194,16 +194,16 @@ export default function HistorianPage() {
             </thead>
             <tbody>
               {aggregates.map((a) => (
-                <tr key={a.id} style={{ borderTop: "1px solid #f1f5f9" }}>
+                <tr key={a.id} style={{ borderTop: "1px solid var(--border)" }}>
                   <td style={{ padding: "4px 0" }}>{new Date(a.bucket_start).toLocaleString()}</td>
                   <td>{a.method}</td>
                   <td>{a.value}</td>
-                  <td style={{ color: "#94a3b8" }}>{a.sample_count}</td>
+                  <td style={{ color: "var(--text-muted)" }}>{a.sample_count}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {aggregates.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 8 }}>No aggregates computed yet.</p>}
+          {aggregates.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 8 }}>No aggregates computed yet.</p>}
         </Section>
       )}
     </div>

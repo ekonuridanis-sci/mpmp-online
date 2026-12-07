@@ -70,23 +70,23 @@ export default function MachineDetailPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>{machine?.name}</h1>
-      <p style={{ color: "#64748b", marginBottom: 20 }}>
+      <p style={{ color: "var(--text-muted)", marginBottom: 20 }}>
         {machine?.code} · Rated capacity {machine?.rated_capacity} {machine?.rated_capacity_unit}
         {machine?.is_demo && (
-          <span style={{ marginLeft: 8, fontSize: 11, background: "#fef3c7", color: "#92400e", padding: "2px 6px", borderRadius: 4 }}>
+          <span style={{ marginLeft: 8, fontSize: 11, background: "var(--warning-bg)", color: "var(--warning)", padding: "2px 6px", borderRadius: 4 }}>
             DEMO -- trial data, not real operational data
           </span>
         )}
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
-        <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Enter a new measurement period</h2>
           {parameters.map((p) => (
             <div key={p.code} style={{ marginBottom: 10 }}>
               <label style={{ display: "block", fontSize: 13, marginBottom: 2 }}>
-                {p.name} {p.is_required && <span style={{ color: "#dc2626" }}>*</span>}
-                <span style={{ color: "#94a3b8" }}> ({p.category.toLowerCase()})</span>
+                {p.name} {p.is_required && <span style={{ color: "var(--error)" }}>*</span>}
+                <span style={{ color: "var(--text-muted)" }}> ({p.category.toLowerCase()})</span>
               </label>
               <input
                 type="number"
@@ -94,26 +94,26 @@ export default function MachineDetailPage() {
                 disabled={p.input_method === "CALCULATED"}
                 value={values[p.code] ?? ""}
                 onChange={(e) => setValues((v) => ({ ...v, [p.code]: e.target.value }))}
-                style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}
+                style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}
               />
             </div>
           ))}
           <button
             onClick={createAndEnter}
-            style={{ marginTop: 8, padding: "10px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}
+            style={{ marginTop: 8, padding: "10px 16px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}
           >
             Validate &amp; Calculate
           </button>
-          {message && <div style={{ color: "#16a34a", marginTop: 10, fontSize: 13 }}>{message}</div>}
-          {error && <div style={{ color: "#dc2626", marginTop: 10, fontSize: 13 }}>{error}</div>}
+          {message && <div style={{ color: "var(--success)", marginTop: 10, fontSize: 13 }}>{message}</div>}
+          {error && <div style={{ color: "var(--error)", marginTop: 10, fontSize: 13 }}>{error}</div>}
         </div>
 
         <div>
-          <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+          <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Calculation results {activeBatch ? `-- ${activeBatch.code}` : ""}</h2>
-            {results.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No results yet -- calculate a batch, or select one from history.</p>}
+            {results.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No results yet -- calculate a batch, or select one from history.</p>}
             {results.map((r) => (
-              <div key={r.kpi_code} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #f1f5f9" }}>
+              <div key={r.kpi_code} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                 <span style={{ fontSize: 13 }}>{r.kpi_code.replace("BOILER_", "").replaceAll("_", " ")}</span>
                 <span style={{ fontWeight: 600, fontSize: 13 }}>
                   {r.status === "CALCULATED" ? `${Number(r.value).toFixed(2)} ${r.unit}` : r.status}
@@ -122,40 +122,40 @@ export default function MachineDetailPage() {
             ))}
           </div>
 
-          <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+          <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
             <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Measurement batch history</h2>
             {batches.map((b) => (
-              <div key={b.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #f1f5f9" }}>
+              <div key={b.id} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
                 <span style={{ fontSize: 13 }}>
                   {b.code} ({b.period_date}) -- {b.status}
                 </span>
-                <button onClick={() => viewBatchResults(b.id)} style={{ background: "none", border: "none", color: "#2563eb", cursor: "pointer", fontSize: 13 }}>
+                <button onClick={() => viewBatchResults(b.id)} style={{ background: "none", border: "none", color: "var(--gold-bright)", cursor: "pointer", fontSize: 13 }}>
                   View results
                 </button>
               </div>
             ))}
-            {batches.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No batches yet.</p>}
+            {batches.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No batches yet.</p>}
           </div>
         </div>
       </div>
 
-      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginTop: 24 }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginTop: 24 }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>Event timeline</h2>
-        <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 12 }}>
+        <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 12 }}>
           Newest first. Populated by diagnostics raised/resolved and alert suppressions started/ended on this
           machine -- not retroactively backfilled with every alert or status change from before this feature existed.
         </p>
         {timeline.map((ev) => (
-          <div key={ev.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "8px 0", fontSize: 13 }}>
-            <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 999, background: "#eef2ff", color: "#4338ca", marginRight: 8 }}>
+          <div key={ev.id} style={{ borderBottom: "1px solid var(--border)", padding: "8px 0", fontSize: 13 }}>
+            <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 999, background: "var(--info-bg)", color: "var(--info)", marginRight: 8 }}>
               {ev.event_type}
             </span>
             <strong>{ev.title}</strong>
-            <span style={{ color: "#94a3b8" }}> &middot; {new Date(ev.occurred_at).toLocaleString()}</span>
-            {ev.description && <div style={{ color: "#64748b", marginTop: 2 }}>{ev.description}</div>}
+            <span style={{ color: "var(--text-muted)" }}> &middot; {new Date(ev.occurred_at).toLocaleString()}</span>
+            {ev.description && <div style={{ color: "var(--text-muted)", marginTop: 2 }}>{ev.description}</div>}
           </div>
         ))}
-        {timeline.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No events recorded yet for this machine.</p>}
+        {timeline.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No events recorded yet for this machine.</p>}
       </div>
     </div>
   );

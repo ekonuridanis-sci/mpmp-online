@@ -6,9 +6,9 @@ const KPI_CODES = ["BOILER_DIRECT_EFFICIENCY", "BOILER_SPECIFIC_FUEL_CONSUMPTION
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>{title}</h2>
-      {subtitle && <p style={{ fontSize: 12, color: "#94a3b8", marginBottom: 12 }}>{subtitle}</p>}
+      {subtitle && <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>{subtitle}</p>}
       {children}
     </div>
   );
@@ -71,59 +71,59 @@ export default function WhatIfPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>What-If Scenarios</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         Hypothetical only -- this reads the machine&apos;s latest real calculated batch as a starting point, applies
         your overrides, and runs them through the exact same calculation engine every production batch uses. Nothing
         here ever writes to production measurement or calculation records. An unrealistic override (e.g. an
         implausible fuel cut) is rejected by that same engine&apos;s own existing ceiling, not a separate check.
       </p>
 
-      <div style={{ background: "#fff", borderRadius: 10, padding: 16, marginBottom: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 16, marginBottom: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
         <div style={{ display: "flex", gap: 16, alignItems: "flex-end", flexWrap: "wrap", marginBottom: 14 }}>
           <div>
             <label style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Machine</label>
-            <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               {machines.map((m) => (<option key={m.id} value={m.id}>{m.code} -- {m.name}</option>))}
             </select>
           </div>
           <div>
             <label style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Target KPI</label>
-            <select value={kpiCode} onChange={(e) => setKpiCode(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={kpiCode} onChange={(e) => setKpiCode(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               {KPI_CODES.map((k) => (<option key={k} value={k}>{k}</option>))}
             </select>
           </div>
         </div>
 
-        <div style={{ marginBottom: 10, fontSize: 12, color: "#64748b" }}>Parameter overrides (parameter_code = hypothetical value):</div>
+        <div style={{ marginBottom: 10, fontSize: 12, color: "var(--text-muted)" }}>Parameter overrides (parameter_code = hypothetical value):</div>
         {overrides.map((o, i) => (
           <div key={i} style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-            <input placeholder="parameter_code" value={o.code} onChange={(e) => updateOverride(i, "code", e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 220 }} />
-            <input placeholder="value" value={o.value} onChange={(e) => updateOverride(i, "value", e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 140 }} />
-            <button onClick={() => removeOverrideRow(i)} style={{ padding: "6px 10px", background: "#f1f5f9", color: "#334155", border: "none", borderRadius: 6, fontSize: 12 }}>Remove</button>
+            <input placeholder="parameter_code" value={o.code} onChange={(e) => updateOverride(i, "code", e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 220 }} />
+            <input placeholder="value" value={o.value} onChange={(e) => updateOverride(i, "value", e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 140 }} />
+            <button onClick={() => removeOverrideRow(i)} style={{ padding: "6px 10px", background: "var(--surface-hover)", color: "var(--text-secondary)", border: "none", borderRadius: 6, fontSize: 12 }}>Remove</button>
           </div>
         ))}
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={addOverrideRow} style={{ padding: "6px 12px", background: "#f1f5f9", color: "#334155", border: "none", borderRadius: 6, fontSize: 13 }}>+ Add override</button>
-          <button onClick={run} disabled={busy || !machineId} style={{ padding: "6px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13 }}>
+          <button onClick={addOverrideRow} style={{ padding: "6px 12px", background: "var(--surface-hover)", color: "var(--text-secondary)", border: "none", borderRadius: 6, fontSize: 13 }}>+ Add override</button>
+          <button onClick={run} disabled={busy || !machineId} style={{ padding: "6px 16px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontSize: 13 }}>
             {busy ? "Running..." : "Run scenario"}
           </button>
         </div>
       </div>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
 
       {current && (
-        <div style={{ border: "2px dashed #7c3aed", borderRadius: 10, padding: 20, marginBottom: 20, background: "#faf5ff" }}>
-          <div style={{ fontSize: 11, textTransform: "uppercase", color: "#7c3aed", fontWeight: 700, marginBottom: 8 }}>Hypothetical result -- read-only, not saved to production data</div>
+        <div style={{ border: "2px dashed var(--purple)", borderRadius: 10, padding: 20, marginBottom: 20, background: "var(--purple-bg)" }}>
+          <div style={{ fontSize: 11, textTransform: "uppercase", color: "var(--purple)", fontWeight: 700, marginBottom: 8 }}>Hypothetical result -- read-only, not saved to production data</div>
           <div style={{ fontSize: 22, fontWeight: 700 }}>
             {current.result_status === "CALCULATED" ? current.result_value?.toFixed(3) : current.result_status}
           </div>
           {current.trace?.baseline_value !== null && current.trace?.hypothetical_value !== null && current.trace?.delta !== null && (
-            <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: "var(--text-muted)", marginTop: 4 }}>
               baseline {current.trace.baseline_value.toFixed(3)} -&gt; hypothetical {current.trace.hypothetical_value.toFixed(3)} (delta {current.trace.delta >= 0 ? "+" : ""}{current.trace.delta.toFixed(3)})
             </div>
           )}
           {current.trace?.warnings?.length > 0 && (
-            <div style={{ fontSize: 12, color: "#b91c1c", marginTop: 6 }}>{current.trace.warnings.join("; ")}</div>
+            <div style={{ fontSize: 12, color: "var(--error)", marginTop: 6 }}>{current.trace.warnings.join("; ")}</div>
           )}
         </div>
       )}
@@ -131,7 +131,7 @@ export default function WhatIfPage() {
       <Section title={`Scenario history (${scenarios.length})`}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+            <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)", color: "var(--text-muted)" }}>
               <th style={{ padding: 8 }}>KPI</th>
               <th style={{ padding: 8 }}>Status</th>
               <th style={{ padding: 8 }}>Value</th>
@@ -142,20 +142,20 @@ export default function WhatIfPage() {
           <tbody>
             {scenarios.map((s) => (
               <>
-                <tr key={s.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                <tr key={s.id} style={{ borderBottom: "1px solid var(--border)" }}>
                   <td style={{ padding: 8 }}>{s.kpi_code}</td>
                   <td style={{ padding: 8 }}>{s.result_status}</td>
                   <td style={{ padding: 8 }}>{s.result_value !== null ? s.result_value.toFixed(3) : "--"}</td>
                   <td style={{ padding: 8 }}>{new Date(s.created_at).toLocaleString()}</td>
                   <td style={{ padding: 8 }}>
-                    <button onClick={() => setExpanded(expanded === s.id ? null : s.id)} style={{ padding: "4px 10px", background: "#f1f5f9", color: "#334155", border: "none", borderRadius: 6, fontSize: 12 }}>
+                    <button onClick={() => setExpanded(expanded === s.id ? null : s.id)} style={{ padding: "4px 10px", background: "var(--surface-hover)", color: "var(--text-secondary)", border: "none", borderRadius: 6, fontSize: 12 }}>
                       {expanded === s.id ? "Hide trace" : "Trace"}
                     </button>
                   </td>
                 </tr>
                 {expanded === s.id && (
                   <tr key={s.id + "-trace"}>
-                    <td colSpan={5} style={{ padding: 10, background: "#f8fafc" }}>
+                    <td colSpan={5} style={{ padding: 10, background: "var(--bg-elevated)" }}>
                       <pre style={{ fontSize: 11, whiteSpace: "pre-wrap", margin: 0 }}>{JSON.stringify(s.trace, null, 2)}</pre>
                     </td>
                   </tr>
@@ -163,7 +163,7 @@ export default function WhatIfPage() {
               </>
             ))}
             {scenarios.length === 0 && (
-              <tr><td colSpan={5} style={{ padding: 16, color: "#94a3b8", textAlign: "center" }}>No scenarios run yet.</td></tr>
+              <tr><td colSpan={5} style={{ padding: 16, color: "var(--text-muted)", textAlign: "center" }}>No scenarios run yet.</td></tr>
             )}
           </tbody>
         </table>

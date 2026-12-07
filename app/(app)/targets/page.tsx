@@ -7,15 +7,15 @@ const SCOPE_TYPES = ["MACHINE", "SITE", "MACHINE_TYPE", "ORGANIZATION"];
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>{title}</h2>
-      {subtitle && <p style={{ fontSize: 12, color: "#94a3b8", marginBottom: 12 }}>{subtitle}</p>}
+      {subtitle && <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>{subtitle}</p>}
       {children}
     </div>
   );
 }
 
-const inputStyle = { padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
+const inputStyle = { padding: 8, border: "1px solid var(--border)", borderRadius: 6 } as const;
 
 export default function TargetsPage() {
   const [targets, setTargets] = useState<any[]>([]);
@@ -138,13 +138,13 @@ export default function TargetsPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Targets</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         A target can be set at machine, site, machine-type, or organization scope. When a KPI is evaluated, the
         most specific target that applies wins -- machine beats site beats machine type beats organization. The three
         deviation fields define the EXCELLENT / WARNING / CRITICAL bands directly in the KPI&apos;s own units, not as
         hardcoded thresholds in code.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
 
       <Section title={editingId ? "Edit target" : "New target"}>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
@@ -183,12 +183,12 @@ export default function TargetsPage() {
           <button
             onClick={submit}
             disabled={targetValue === "" || (!editingId && scopeType !== "ORGANIZATION" && !scopeId)}
-            style={{ padding: "8px 16px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13 }}
+            style={{ padding: "8px 16px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontSize: 13 }}
           >
             {editingId ? "Save changes" : "Create target"}
           </button>
           {editingId && (
-            <button onClick={resetForm} style={{ padding: "8px 16px", background: "#f1f5f9", color: "#334155", border: "none", borderRadius: 6, fontSize: 13 }}>
+            <button onClick={resetForm} style={{ padding: "8px 16px", background: "var(--surface-hover)", color: "var(--text-secondary)", border: "none", borderRadius: 6, fontSize: 13 }}>
               Cancel
             </button>
           )}
@@ -198,7 +198,7 @@ export default function TargetsPage() {
       <Section title={`Targets (${targets.length})`}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+            <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)", color: "var(--text-muted)" }}>
               <th style={{ padding: 8 }}>Scope</th>
               <th style={{ padding: 8 }}>KPI</th>
               <th style={{ padding: 8 }}>Target</th>
@@ -210,24 +210,24 @@ export default function TargetsPage() {
           </thead>
           <tbody>
             {targets.map((t) => (
-              <tr key={t.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+              <tr key={t.id} style={{ borderBottom: "1px solid var(--border)" }}>
                 <td style={{ padding: 8 }}>
-                  <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "#eef2ff", color: "#4338ca", marginRight: 6 }}>{t.scope_type}</span>
+                  <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "var(--info-bg)", color: "var(--info)", marginRight: 6 }}>{t.scope_type}</span>
                   {scopeLabel(t)}
                 </td>
                 <td style={{ padding: 8 }}>{t.definition_code}</td>
                 <td style={{ padding: 8 }}>{t.target_value} {t.unit_label}</td>
                 <td style={{ padding: 8 }}>{t.direction}</td>
                 <td style={{ padding: 8 }}>{t.excellent_deviation_pct} / {t.warning_deviation_pct} / {t.critical_deviation_pct}</td>
-                <td style={{ padding: 8 }}>{t.effective_from}{new Date(t.effective_from) > new Date() && <span style={{ fontSize: 11, color: "#92400e", marginLeft: 6 }}>future</span>}</td>
+                <td style={{ padding: 8 }}>{t.effective_from}{new Date(t.effective_from) > new Date() && <span style={{ fontSize: 11, color: "var(--warning)", marginLeft: 6 }}>future</span>}</td>
                 <td style={{ padding: 8, display: "flex", gap: 6 }}>
-                  <button onClick={() => startEdit(t)} style={{ padding: "4px 10px", background: "#f1f5f9", color: "#334155", border: "none", borderRadius: 6, fontSize: 12 }}>Edit</button>
-                  <button onClick={() => remove(t.id)} style={{ padding: "4px 10px", background: "#fef2f2", color: "#b91c1c", border: "none", borderRadius: 6, fontSize: 12 }}>Delete</button>
+                  <button onClick={() => startEdit(t)} style={{ padding: "4px 10px", background: "var(--surface-hover)", color: "var(--text-secondary)", border: "none", borderRadius: 6, fontSize: 12 }}>Edit</button>
+                  <button onClick={() => remove(t.id)} style={{ padding: "4px 10px", background: "var(--error-bg)", color: "var(--error)", border: "none", borderRadius: 6, fontSize: 12 }}>Delete</button>
                 </td>
               </tr>
             ))}
             {targets.length === 0 && (
-              <tr><td colSpan={7} style={{ padding: 16, color: "#94a3b8", textAlign: "center" }}>No targets yet.</td></tr>
+              <tr><td colSpan={7} style={{ padding: 16, color: "var(--text-muted)", textAlign: "center" }}>No targets yet.</td></tr>
             )}
           </tbody>
         </table>

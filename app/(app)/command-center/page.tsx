@@ -2,12 +2,12 @@
 import { Fragment, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
-const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { padding: 6, border: "1px solid var(--border)", borderRadius: 6 } as const;
+const btnStyle = { padding: "6px 10px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -16,19 +16,19 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function Tile({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 16, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
-      <div style={{ color: "#64748b", fontSize: 12, marginBottom: 4 }}>{label}</div>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 16, boxShadow: "0 1px 3px var(--shadow)" }}>
+      <div style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 4 }}>{label}</div>
       <div style={{ fontSize: 24, fontWeight: 700 }}>{value}</div>
-      {sub && <div style={{ color: "#94a3b8", fontSize: 11, marginTop: 2 }}>{sub}</div>}
+      {sub && <div style={{ color: "var(--text-muted)", fontSize: 11, marginTop: 2 }}>{sub}</div>}
     </div>
   );
 }
 
 function healthColor(score: number | null) {
-  if (score === null) return "#94a3b8";
-  if (score >= 80) return "#047857";
-  if (score >= 60) return "#92400e";
-  return "#b91c1c";
+  if (score === null) return "var(--text-muted)";
+  if (score >= 80) return "var(--success)";
+  if (score >= 60) return "var(--warning)";
+  return "var(--error)";
 }
 
 export default function CommandCenterPage() {
@@ -80,15 +80,15 @@ export default function CommandCenterPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Command Center</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         A trimmed foundation port of the original&apos;s much larger Operational Command Center &amp; Decision Support
         System -- this batch covers the Health Score, the Operational Issue lifecycle, correlation, and priority
         only. There is no Decision Case / human-approval workflow, Verification, Knowledge Base, or Escalation yet;
         this is decision <em>support</em> only, never automatic control -- nothing here executes or dispatches
         anything by itself.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
-      {actionResult && <div style={{ color: "#047857", marginBottom: 12, fontSize: 13 }}>{actionResult}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {actionResult && <div style={{ color: "var(--success)", marginBottom: 12, fontSize: 13 }}>{actionResult}</div>}
 
       {summary && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 20 }}>
@@ -121,7 +121,7 @@ export default function CommandCenterPage() {
       <Section title="Machine health">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ textAlign: "left", color: "#64748b" }}>
+            <tr style={{ textAlign: "left", color: "var(--text-muted)" }}>
               <th style={{ padding: "4px 0" }}>Machine</th>
               <th>Overall</th>
               <th>KPI</th>
@@ -134,7 +134,7 @@ export default function CommandCenterPage() {
           <tbody>
             {health.map((h) => (
               <Fragment key={h.machine_id}>
-                <tr style={{ borderTop: "1px solid #f1f5f9", cursor: "pointer" }} onClick={() => setExpanded(expanded === h.machine_id ? null : h.machine_id)}>
+                <tr style={{ borderTop: "1px solid var(--border)", cursor: "pointer" }} onClick={() => setExpanded(expanded === h.machine_id ? null : h.machine_id)}>
                   <td style={{ padding: "6px 0" }}>{h.machine_code} -- {h.machine_name}</td>
                   <td style={{ color: healthColor(h.overall_score), fontWeight: 700 }}>{h.overall_score === null ? "N/A" : `${h.overall_score}%`}</td>
                   {["kpi_performance", "alerts", "diagnostics", "data_quality", "maintenance_backlog"].map((k) => (
@@ -145,7 +145,7 @@ export default function CommandCenterPage() {
                 </tr>
                 {expanded === h.machine_id && (
                   <tr>
-                    <td colSpan={6} style={{ background: "#f8fafc", padding: 12, fontSize: 12, color: "#475569" }}>
+                    <td colSpan={6} style={{ background: "var(--bg-elevated)", padding: 12, fontSize: 12, color: "var(--text-secondary)" }}>
                       {Object.entries(h.components).map(([k, c]: [string, any]) => (
                         <div key={k}><strong>{k}</strong> (weight {c.weight}): {c.message}</div>
                       ))}
@@ -156,18 +156,18 @@ export default function CommandCenterPage() {
             ))}
           </tbody>
         </table>
-        {health.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 8 }}>No machines in scope.</p>}
+        {health.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 8 }}>No machines in scope.</p>}
       </Section>
 
       <Section title="Health score weights">
-        <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+        <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
           5 components instead of the original&apos;s stated 7 (see the migration header for why). A component with
           nothing to measure is excluded and the rest renormalize -- it never counts as 0.
           {weightSum > 0 && weightSum.toFixed(2) !== "1.00" && <> Current weights sum to {weightSum.toFixed(2)}, not 1 -- they still renormalize correctly either way.</>}
         </p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>
           {["kpi_performance", "alerts", "diagnostics", "data_quality", "maintenance_backlog"].map((k) => (
-            <label key={k} style={{ display: "flex", flexDirection: "column", fontSize: 12, color: "#475569" }}>
+            <label key={k} style={{ display: "flex", flexDirection: "column", fontSize: 12, color: "var(--text-secondary)" }}>
               {k}
               <input
                 type="number" step="0.05" min="0" value={weights[k] ?? 0}

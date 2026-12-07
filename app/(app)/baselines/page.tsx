@@ -7,15 +7,15 @@ const PERIOD_PRESETS = ["LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS", "MONTH_TO
 
 function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 15, fontWeight: 700, marginBottom: 2 }}>{title}</h2>
-      {subtitle && <p style={{ fontSize: 12, color: "#94a3b8", marginBottom: 12 }}>{subtitle}</p>}
+      {subtitle && <p style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 12 }}>{subtitle}</p>}
       {children}
     </div>
   );
 }
 
-const inputStyle = { padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
+const inputStyle = { padding: 8, border: "1px solid var(--border)", borderRadius: 6 } as const;
 
 export default function BaselinesPage() {
   const [machines, setMachines] = useState<any[]>([]);
@@ -82,14 +82,14 @@ export default function BaselinesPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Baselines</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         A baseline is a locked reference value you choose once and keep -- never updated in place. &quot;Changing&quot; a
         baseline means saving a new one; the most recently created baseline for a machine+KPI is the current one, and
         every prior baseline stays in the history below, untouched.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
 
-      <div style={{ background: "#fff", borderRadius: 10, padding: 16, marginBottom: 20, display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 16, marginBottom: 20, display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end", boxShadow: "0 1px 3px var(--shadow)" }}>
         <div>
           <label style={{ display: "block", fontSize: 12, marginBottom: 4 }}>Machine</label>
           <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={inputStyle}>
@@ -110,24 +110,24 @@ export default function BaselinesPage() {
             {PERIOD_PRESETS.map((p) => (<option key={p} value={p}>{p}</option>))}
           </select>
           <input placeholder="unit label (e.g. %)" value={unitLabel} onChange={(e) => setUnitLabel(e.target.value)} style={{ ...inputStyle, width: 130 }} />
-          <button onClick={suggest} disabled={busy || !machineId} style={{ padding: "6px 12px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 13 }}>
+          <button onClick={suggest} disabled={busy || !machineId} style={{ padding: "6px 12px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontSize: 13 }}>
             {busy ? "Working..." : "Suggest"}
           </button>
         </div>
         {suggestion && (
           <div>
             {suggestion.found ? (
-              <div style={{ border: "1px dashed #a855f7", borderRadius: 8, padding: 12, background: "#faf5ff" }}>
+              <div style={{ border: "1px dashed var(--purple)", borderRadius: 8, padding: 12, background: "var(--purple-bg)" }}>
                 <div style={{ fontSize: 22, fontWeight: 700 }}>{suggestion.suggestion.baseline_value.toFixed(2)} {suggestion.suggestion.unit_label}</div>
-                <div style={{ fontSize: 12, color: "#64748b", marginBottom: 10 }}>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginBottom: 10 }}>
                   {suggestion.suggestion.method}, {suggestion.suggestion.period_start} to {suggestion.suggestion.period_end} (n={suggestion.suggestion.sample_count})
                 </div>
-                <button onClick={save} disabled={busy} style={{ padding: "6px 12px", background: "#16a34a", color: "#fff", border: "none", borderRadius: 6, fontSize: 13 }}>
+                <button onClick={save} disabled={busy} style={{ padding: "6px 12px", background: "var(--success)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 13 }}>
                   Save as baseline
                 </button>
               </div>
             ) : (
-              <div style={{ fontSize: 13, color: "#94a3b8" }}>{suggestion.message}</div>
+              <div style={{ fontSize: 13, color: "var(--text-muted)" }}>{suggestion.message}</div>
             )}
           </div>
         )}
@@ -136,7 +136,7 @@ export default function BaselinesPage() {
       <Section title={`History (${history.length})`} subtitle="Most recent = current. Older rows are kept for the record and are never edited or deleted.">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
-            <tr style={{ textAlign: "left", borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+            <tr style={{ textAlign: "left", borderBottom: "1px solid var(--border)", color: "var(--text-muted)" }}>
               <th style={{ padding: 8 }}>Value</th>
               <th style={{ padding: 8 }}>Method</th>
               <th style={{ padding: 8 }}>Period</th>
@@ -147,19 +147,19 @@ export default function BaselinesPage() {
           </thead>
           <tbody>
             {history.map((b, i) => (
-              <tr key={b.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+              <tr key={b.id} style={{ borderBottom: "1px solid var(--border)" }}>
                 <td style={{ padding: 8 }}>{b.baseline_value} {b.unit_label}</td>
                 <td style={{ padding: 8 }}>{b.method}</td>
                 <td style={{ padding: 8 }}>{b.period_start} to {b.period_end}</td>
                 <td style={{ padding: 8 }}>{b.sample_count}</td>
                 <td style={{ padding: 8 }}>{String(b.created_at).slice(0, 10)}</td>
                 <td style={{ padding: 8 }}>
-                  {i === 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "#ecfdf5", color: "#047857" }}>Current</span>}
+                  {i === 0 && <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "var(--success-bg)", color: "var(--success)" }}>Current</span>}
                 </td>
               </tr>
             ))}
             {history.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: 16, color: "#94a3b8", textAlign: "center" }}>No baselines saved yet for this machine/KPI.</td></tr>
+              <tr><td colSpan={6} style={{ padding: 16, color: "var(--text-muted)", textAlign: "center" }}>No baselines saved yet for this machine/KPI.</td></tr>
             )}
           </tbody>
         </table>

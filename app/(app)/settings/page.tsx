@@ -106,9 +106,9 @@ export default function SettingsPage() {
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>Settings &amp; API</h1>
 
-      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 24 }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 24 }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>System settings</h2>
-        {settings.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, marginBottom: 12 }}>No settings have been created yet.</p>}
+        {settings.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 12 }}>No settings have been created yet.</p>}
         {settings.map((s) => (
           <SettingRow key={s.id} setting={s} onSave={saveSetting} />
         ))}
@@ -116,66 +116,66 @@ export default function SettingsPage() {
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>New key</label>
             <input value={newKey} onChange={(e) => setNewKey(e.target.value)} placeholder="e.g. notifications.email_enabled"
-              style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 260 }} />
+              style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 260 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Value</label>
             <input value={newValue} onChange={(e) => setNewValue(e.target.value)}
-              style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 200 }} />
+              style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 200 }} />
           </div>
-          <button onClick={addSetting} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+          <button onClick={addSetting} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Add
           </button>
         </div>
-        {settingsError && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{settingsError}</div>}
+        {settingsError && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{settingsError}</div>}
       </div>
 
-      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>API clients &amp; keys</h2>
         <div style={{ display: "flex", gap: 8, marginBottom: 20, alignItems: "flex-end" }}>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Client name</label>
             <input value={clientName} onChange={(e) => setClientName(e.target.value)}
-              style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 220 }} />
+              style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 220 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Description</label>
             <input value={clientDescription} onChange={(e) => setClientDescription(e.target.value)}
-              style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 280 }} />
+              style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 280 }} />
           </div>
-          <button onClick={createClient} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+          <button onClick={createClient} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Create client
           </button>
         </div>
-        {apiError && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{apiError}</div>}
+        {apiError && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{apiError}</div>}
 
-        {clients.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No API clients yet.</p>}
+        {clients.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No API clients yet.</p>}
         {clients.map((c) => (
-          <div key={c.id} style={{ borderTop: "1px solid #e2e8f0", paddingTop: 16, marginTop: 16 }}>
+          <div key={c.id} style={{ borderTop: "1px solid var(--border)", paddingTop: 16, marginTop: 16 }}>
             <div style={{ fontWeight: 700, fontSize: 14 }}>{c.name}</div>
-            {c.description && <div style={{ color: "#64748b", fontSize: 13, marginBottom: 8 }}>{c.description}</div>}
+            {c.description && <div style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 8 }}>{c.description}</div>}
 
             {(keysByClient[c.id] ?? []).map((k) => (
               <div key={k.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 13, padding: "6px 0" }}>
                 <div>
                   <span style={{ fontFamily: "monospace" }}>{k.key_prefix}...</span>{" "}
-                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, marginLeft: 6, background: k.status === "ACTIVE" ? "#dcfce7" : k.status === "EXPIRED" ? "#fef3c7" : "#fee2e2", color: k.status === "ACTIVE" ? "#166534" : k.status === "EXPIRED" ? "#92400e" : "#991b1b" }}>
+                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, marginLeft: 6, background: k.status === "ACTIVE" ? "var(--success-bg)" : k.status === "EXPIRED" ? "var(--warning-bg)" : "var(--error-bg)", color: k.status === "ACTIVE" ? "var(--success)" : k.status === "EXPIRED" ? "var(--warning)" : "var(--error)" }}>
                     {k.status}
                   </span>
-                  <span style={{ color: "#64748b", marginLeft: 8 }}>{(k.scopes ?? []).join(", ")}</span>
+                  <span style={{ color: "var(--text-muted)", marginLeft: 8 }}>{(k.scopes ?? []).join(", ")}</span>
                   {revealedKeys[k.id] && (
-                    <div style={{ marginTop: 4, fontFamily: "monospace", fontSize: 12, background: "#f1f5f9", padding: 6, borderRadius: 4 }}>
-                      {revealedKeys[k.id]} <span style={{ color: "#dc2626" }}>(shown once — copy it now)</span>
+                    <div style={{ marginTop: 4, fontFamily: "monospace", fontSize: 12, background: "var(--surface-hover)", padding: 6, borderRadius: 4 }}>
+                      {revealedKeys[k.id]} <span style={{ color: "var(--error)" }}>(shown once — copy it now)</span>
                     </div>
                   )}
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
                   {k.status === "ACTIVE" && (
                     <>
-                      <button onClick={() => rotate(k.id)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
+                      <button onClick={() => rotate(k.id)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
                         Rotate
                       </button>
-                      <button onClick={() => revoke(k.id)} style={{ background: "none", border: "1px solid #fca5a5", color: "#991b1b", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
+                      <button onClick={() => revoke(k.id)} style={{ background: "none", border: "1px solid var(--error)", color: "var(--error)", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
                         Revoke
                       </button>
                     </>
@@ -187,13 +187,13 @@ export default function SettingsPage() {
             <div style={{ marginTop: 10 }}>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
                 {COMMON_SCOPES.map((scope) => (
-                  <label key={scope} style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 4, border: "1px solid #e2e8f0", borderRadius: 6, padding: "3px 6px" }}>
+                  <label key={scope} style={{ fontSize: 12, display: "flex", alignItems: "center", gap: 4, border: "1px solid var(--border)", borderRadius: 6, padding: "3px 6px" }}>
                     <input type="checkbox" checked={(scopesByClient[c.id] ?? []).includes(scope)} onChange={() => toggleScope(c.id, scope)} />
                     {scope}
                   </label>
                 ))}
               </div>
-              <button onClick={() => createKey(c.id)} style={{ background: "#0f172a", color: "#fff", border: "none", borderRadius: 4, padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>
+              <button onClick={() => createKey(c.id)} style={{ background: "var(--bg-elevated)", color: "var(--text-primary)", border: "none", borderRadius: 4, padding: "5px 10px", cursor: "pointer", fontSize: 12 }}>
                 Generate new key
               </button>
             </div>
@@ -207,11 +207,11 @@ export default function SettingsPage() {
 function SettingRow({ setting, onSave }: { setting: any; onSave: (key: string, value: string) => void }) {
   const [value, setValue] = useState(setting.value);
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: "1px solid #f1f5f9" }}>
+    <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 0", borderBottom: "1px solid var(--border)" }}>
       <div style={{ width: 260, fontFamily: "monospace", fontSize: 13 }}>{setting.key}</div>
       <input value={value} onChange={(e) => setValue(e.target.value)}
-        style={{ flex: 1, padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13 }} />
-      <button onClick={() => onSave(setting.key, value)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
+        style={{ flex: 1, padding: 6, border: "1px solid var(--border)", borderRadius: 6, fontSize: 13 }} />
+      <button onClick={() => onSave(setting.key, value)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "3px 8px", cursor: "pointer", fontSize: 12 }}>
         Save
       </button>
     </div>

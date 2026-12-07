@@ -43,30 +43,30 @@ export default function AreasPage() {
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>Areas</h1>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 24 }}>
-        <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>New area</h2>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Site</label>
           <select value={siteId} onChange={(e) => setSiteId(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             {sites.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
           </select>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Name</label>
           <input value={name} onChange={(e) => setName(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }} />
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Code</label>
           <input value={code} onChange={(e) => setCode(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
-          <button onClick={createArea} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }} />
+          <button onClick={createArea} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Create area
           </button>
-          {message && <div style={{ color: "#16a34a", marginTop: 8, fontSize: 13 }}>{message}</div>}
-          {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+          {message && <div style={{ color: "var(--success)", marginTop: 8, fontSize: 13 }}>{message}</div>}
+          {error && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{error}</div>}
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", height: "fit-content" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px var(--shadow)", height: "fit-content" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+              <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
                 <th style={{ padding: 12, fontSize: 13 }}>Name</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Code</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Site</th>
@@ -75,12 +75,12 @@ export default function AreasPage() {
             </thead>
             <tbody>
               {areas.map((a) => (
-                <tr key={a.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+                <tr key={a.id} style={{ borderTop: "1px solid var(--border)" }}>
                   <td style={{ padding: 12, fontWeight: 600 }}>{a.name}</td>
                   <td style={{ padding: 12 }}>{a.code}</td>
-                  <td style={{ padding: 12, fontSize: 13, color: "#64748b" }}>{siteName(a.site_id)}</td>
+                  <td style={{ padding: 12, fontSize: 13, color: "var(--text-muted)" }}>{siteName(a.site_id)}</td>
                   <td style={{ padding: 12 }}>
-                    <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: a.status === "ACTIVE" ? "#dcfce7" : "#fee2e2", color: a.status === "ACTIVE" ? "#166534" : "#991b1b" }}>
+                    <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: a.status === "ACTIVE" ? "var(--success-bg)" : "var(--error-bg)", color: a.status === "ACTIVE" ? "var(--success)" : "var(--error)" }}>
                       {a.status}
                     </span>
                   </td>
@@ -88,7 +88,7 @@ export default function AreasPage() {
               ))}
             </tbody>
           </table>
-          {areas.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, padding: 12 }}>No areas yet.</p>}
+          {areas.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, padding: 12 }}>No areas yet.</p>}
         </div>
       </div>
     </div>

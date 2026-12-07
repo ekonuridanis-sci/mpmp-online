@@ -15,12 +15,12 @@ const CHECK_TYPES = ["RANGE_CHECK", "MISSING_VALUE", "STALE_DATA", "DUPLICATE_VA
 const THRESHOLD_USING_CHECKS = ["STALE_DATA", "RATE_OF_CHANGE"];
 const RANGE_CHECK_NOTE = "RANGE_CHECK uses the parameter's own configured soft/hard min & max (Reference Data) -- not a threshold set here.";
 
-const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
-const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { padding: 6, border: "1px solid var(--border)", borderRadius: 6 } as const;
+const btnStyle = { padding: "6px 10px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -28,14 +28,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function ScoreBar({ label, dim }: { label: string; dim: { score: number | null; sample_count: number; message: string } }) {
-  const color = dim.score === null ? "#94a3b8" : dim.score >= 90 ? "#047857" : dim.score >= 70 ? "#92400e" : "#b91c1c";
+  const color = dim.score === null ? "var(--text-muted)" : dim.score >= 90 ? "var(--success)" : dim.score >= 70 ? "var(--warning)" : "var(--error)";
   return (
     <div style={{ marginBottom: 10 }}>
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}>
         <strong style={{ textTransform: "capitalize" }}>{label}</strong>
         <span style={{ color }}>{dim.score === null ? "N/A" : `${dim.score}%`}</span>
       </div>
-      <div style={{ color: "#94a3b8", fontSize: 11 }}>{dim.message}</div>
+      <div style={{ color: "var(--text-muted)", fontSize: 11 }}>{dim.message}</div>
     </div>
   );
 }
@@ -110,14 +110,14 @@ export default function DataQualityPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Data Quality</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         5 of the original&apos;s 13 quality checks are implemented here (range, missing value, staleness, duplicate,
         rate of change), scored across 4 dimensions instead of the original&apos;s 7. A dimension&apos;s score is
         never fabricated as 0 when there is nothing to measure -- it is left blank (N/A), and weights renormalize
         across only the dimensions that could actually be scored.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
-      {checkResult && <div style={{ color: "#047857", marginBottom: 12, fontSize: 13 }}>{checkResult}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {checkResult && <div style={{ color: "var(--success)", marginBottom: 12, fontSize: 13 }}>{checkResult}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <Section title="Quality rules">
@@ -131,32 +131,32 @@ export default function DataQualityPage() {
               onChange={(e) => setRuleThreshold(e.target.value)}
               placeholder={THRESHOLD_USING_CHECKS.includes(ruleType) ? "Threshold (optional)" : "Not used by this check"}
               disabled={!THRESHOLD_USING_CHECKS.includes(ruleType)}
-              style={{ ...inputStyle, width: 160, background: THRESHOLD_USING_CHECKS.includes(ruleType) ? "#fff" : "#f1f5f9", color: THRESHOLD_USING_CHECKS.includes(ruleType) ? "inherit" : "#94a3b8" }}
+              style={{ ...inputStyle, width: 160, background: THRESHOLD_USING_CHECKS.includes(ruleType) ? "var(--text-primary)" : "var(--border)", color: THRESHOLD_USING_CHECKS.includes(ruleType) ? "inherit" : "var(--text-muted)" }}
             />
             <button onClick={addRule} style={btnStyle}>Add rule (global)</button>
           </div>
-          {ruleType === "RANGE_CHECK" && <p style={{ color: "#94a3b8", fontSize: 11, marginBottom: 12 }}>{RANGE_CHECK_NOTE}</p>}
+          {ruleType === "RANGE_CHECK" && <p style={{ color: "var(--text-muted)", fontSize: 11, marginBottom: 12 }}>{RANGE_CHECK_NOTE}</p>}
           {ruleType !== "RANGE_CHECK" && !THRESHOLD_USING_CHECKS.includes(ruleType) && (
-            <p style={{ color: "#94a3b8", fontSize: 11, marginBottom: 12 }}>{ruleType} is a pass/fail check with no threshold.</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 11, marginBottom: 12 }}>{ruleType} is a pass/fail check with no threshold.</p>
           )}
           {THRESHOLD_USING_CHECKS.includes(ruleType) && <div style={{ marginBottom: 12 }} />}
           {rules.map((r) => (
-            <div key={r.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div key={r.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>
                 <strong>{r.check_type}</strong>{r.threshold_value !== null && <> (threshold: {r.threshold_value})</>}
-                {r.parameter_definition_id && <span style={{ color: "#94a3b8" }}> &middot; parameter-scoped</span>}
-                {r.machine_type_id && <span style={{ color: "#94a3b8" }}> &middot; machine-type-scoped</span>}
+                {r.parameter_definition_id && <span style={{ color: "var(--text-muted)" }}> &middot; parameter-scoped</span>}
+                {r.machine_type_id && <span style={{ color: "var(--text-muted)" }}> &middot; machine-type-scoped</span>}
               </span>
-              <button onClick={() => toggleRule(r)} style={{ ...btnStyle, background: r.is_active ? "#fff" : "#1e293b", color: r.is_active ? "#dc2626" : "#fff", border: r.is_active ? "1px solid #fca5a5" : "none" }}>
+              <button onClick={() => toggleRule(r)} style={{ ...btnStyle, background: r.is_active ? "var(--text-primary)" : "var(--text-primary)", color: r.is_active ? "var(--error)" : "var(--text-primary)", border: r.is_active ? "1px solid var(--error)" : "none" }}>
                 {r.is_active ? "Deactivate" : "Activate"}
               </button>
             </div>
           ))}
-          {rules.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No quality rules yet -- without a rule, readings stay UNDER_REVIEW forever.</p>}
+          {rules.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No quality rules yet -- without a rule, readings stay UNDER_REVIEW forever.</p>}
         </Section>
 
         <Section title="Run checks">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Runs every active rule applicable to each reading (global, plus machine-type/parameter-scoped) and
             updates quality_status -- never touches the reading&apos;s value.
           </p>
@@ -187,7 +187,7 @@ export default function DataQualityPage() {
               <p style={{ fontSize: 28, fontWeight: 700, marginBottom: 4 }}>
                 {latest.overall_score === null ? "N/A" : `${latest.overall_score}%`}
               </p>
-              <p style={{ color: "#94a3b8", fontSize: 12 }}>
+              <p style={{ color: "var(--text-muted)", fontSize: 12 }}>
                 {latest.status === "INSUFFICIENT_DATA" ? "Insufficient data to score this period." : `${new Date(latest.period_start).toLocaleDateString()} -- ${new Date(latest.period_end).toLocaleDateString()}`}
               </p>
             </div>
@@ -198,7 +198,7 @@ export default function DataQualityPage() {
             </div>
           </div>
         ) : (
-          <p style={{ color: "#94a3b8", fontSize: 13 }}>{machineId ? "No score computed yet for this machine." : "Select a machine to see its latest score."}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: 13 }}>{machineId ? "No score computed yet for this machine." : "Select a machine to see its latest score."}</p>
         )}
       </Section>
     </div>

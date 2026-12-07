@@ -11,12 +11,12 @@ const IDENTIFIER_TYPES = ["ASSET_CODE", "QR", "BARCODE", "RFID", "SERIAL_NUMBER"
 const CALIBRATION_RESULTS = ["PASS", "FAIL", "ADJUSTED"];
 const LIFECYCLE_EVENT_TYPES = ["COMMISSIONING", "RELOCATION", "MODIFICATION", "REPLACEMENT", "DECOMMISSIONING", "DISPOSAL", "OTHER"];
 
-const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 } as const;
-const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { padding: 6, border: "1px solid var(--border)", borderRadius: 6 } as const;
+const btnStyle = { padding: "6px 10px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -24,8 +24,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const color = status === "EXPIRED" || status === "FAIL" ? "#b91c1c" : status === "EXPIRING" ? "#92400e" : status === "ACTIVE" || status === "PASS" ? "#047857" : "#475569";
-  const bg = status === "EXPIRED" || status === "FAIL" ? "#fef2f2" : status === "EXPIRING" ? "#fffbeb" : status === "ACTIVE" || status === "PASS" ? "#ecfdf5" : "#f1f5f9";
+  const color = status === "EXPIRED" || status === "FAIL" ? "var(--error)" : status === "EXPIRING" ? "var(--warning)" : status === "ACTIVE" || status === "PASS" ? "var(--success)" : "var(--text-secondary)";
+  const bg = status === "EXPIRED" || status === "FAIL" ? "var(--error-bg)" : status === "EXPIRING" ? "var(--warning-bg)" : status === "ACTIVE" || status === "PASS" ? "var(--success-bg)" : "var(--border)";
   return <span style={{ fontSize: 11, padding: "2px 6px", borderRadius: 999, background: bg, color }}>{status}</span>;
 }
 
@@ -229,12 +229,12 @@ export default function AssetDetailPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>{asset?.asset_name ?? "Loading..."}</h1>
-      <p style={{ color: "#64748b", marginBottom: 20 }}>
+      <p style={{ color: "var(--text-muted)", marginBottom: 20 }}>
         {asset?.asset_code} &middot; {asset?.asset_type} &middot; {asset?.status}
         {asset?.criticality && <> &middot; criticality: {asset.criticality}</>}
         {asset?.manufacturer && <> &middot; {asset.manufacturer} {asset.model}</>}
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <Section title="Specifications">
@@ -246,16 +246,16 @@ export default function AssetDetailPage() {
             <button onClick={addSpec} style={btnStyle}>Add</button>
           </div>
           {specs.map((s) => (
-            <div key={s.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={s.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               <strong>{s.specification_name}</strong> ({s.specification_code}): {s.value} {s.unit ?? ""}
-              <span style={{ color: "#94a3b8" }}> &middot; {s.effective_date}</span>
+              <span style={{ color: "var(--text-muted)" }}> &middot; {s.effective_date}</span>
             </div>
           ))}
-          {specs.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No specifications yet.</p>}
+          {specs.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No specifications yet.</p>}
         </Section>
 
         <Section title="Documents">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Reference entries only -- no file upload/storage backend exists in this ported platform.
           </p>
           <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
@@ -267,12 +267,12 @@ export default function AssetDetailPage() {
             <button onClick={addDocument} style={btnStyle}>Add</button>
           </div>
           {documents.map((d) => (
-            <div key={d.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
-              <strong>{d.title}</strong> <span style={{ color: "#94a3b8" }}>({d.document_type})</span>
+            <div key={d.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
+              <strong>{d.title}</strong> <span style={{ color: "var(--text-muted)" }}>({d.document_type})</span>
               {d.reference_url && <> &middot; <a href={d.reference_url} target="_blank" rel="noreferrer">link</a></>}
             </div>
           ))}
-          {documents.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No documents yet.</p>}
+          {documents.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No documents yet.</p>}
         </Section>
 
         <Section title="Warranties">
@@ -284,12 +284,12 @@ export default function AssetDetailPage() {
             <button onClick={addWarranty} style={btnStyle}>Add</button>
           </div>
           {warranties.map((w) => (
-            <div key={w.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={w.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               <strong>{w.provider}</strong> ({w.warranty_type}) &middot; {w.start_date} &rarr; {w.end_date}{" "}
               <StatusBadge status={w.status} />
             </div>
           ))}
-          {warranties.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No warranties yet.</p>}
+          {warranties.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No warranties yet.</p>}
         </Section>
 
         <Section title="Costs">
@@ -302,15 +302,15 @@ export default function AssetDetailPage() {
             <button onClick={addCost} style={btnStyle}>Add</button>
           </div>
           {costs.map((c) => (
-            <div key={c.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={c.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               <strong>{c.currency} {c.amount}</strong> ({c.cost_type}) {c.description && <>&middot; {c.description}</>}
             </div>
           ))}
-          {costs.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No costs logged yet.</p>}
+          {costs.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No costs logged yet.</p>}
         </Section>
 
         <Section title="Criticality">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Criticality can only be set by recording an assessment here -- it is never editable directly on the
             asset record.
           </p>
@@ -323,16 +323,16 @@ export default function AssetDetailPage() {
             <button onClick={recordCriticality} style={btnStyle}>Record assessment</button>
           </div>
           {criticalityHistory.map((c) => (
-            <div key={c.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={c.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               <strong>{c.criticality_level}</strong>{c.score !== null && c.score !== undefined && <> ({c.score})</>} &middot; {c.criteria}
-              <span style={{ color: "#94a3b8" }}> &middot; {c.assessed_at}</span>
+              <span style={{ color: "var(--text-muted)" }}> &middot; {c.assessed_at}</span>
             </div>
           ))}
-          {criticalityHistory.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No assessments yet -- criticality is unset.</p>}
+          {criticalityHistory.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No assessments yet -- criticality is unset.</p>}
         </Section>
 
         <Section title="Identifiers">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             ASSET_CODE values may repeat across organizations; QR/BARCODE/RFID/SERIAL_NUMBER values must be
             globally unique. No QR/barcode image generation in this port.
           </p>
@@ -344,15 +344,15 @@ export default function AssetDetailPage() {
             <button onClick={addIdentifier} style={btnStyle}>Add</button>
           </div>
           {identifiers.map((i) => (
-            <div key={i.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
-              <strong>{i.identifier_type}</strong>: {i.value} {i.is_primary && <span style={{ color: "#2563eb" }}>(primary)</span>}
+            <div key={i.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
+              <strong>{i.identifier_type}</strong>: {i.value} {i.is_primary && <span style={{ color: "var(--gold-bright)" }}>(primary)</span>}
             </div>
           ))}
-          {identifiers.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No identifiers yet.</p>}
+          {identifiers.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No identifiers yet.</p>}
         </Section>
 
         <Section title="Relationships">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Create + end only -- no edit-with-versioning. &ldquo;asset PART_OF related&rdquo; means this/that asset
             is the component; &ldquo;DEPENDS_ON&rdquo; means the subject depends on the related asset;
             &ldquo;REPLACES&rdquo; means the subject is the newer asset.
@@ -369,22 +369,22 @@ export default function AssetDetailPage() {
             <button onClick={addRelationship} style={btnStyle}>Add</button>
           </div>
           {relationships.map((r) => (
-            <div key={r.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div key={r.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <span>
                 <strong>{assetLabel(r.asset_id)}</strong> {r.relationship_type} <strong>{assetLabel(r.related_asset_id)}</strong>{" "}
                 <StatusBadge status={r.status} />
-                {r.notes && <span style={{ color: "#94a3b8" }}> &middot; {r.notes}</span>}
+                {r.notes && <span style={{ color: "var(--text-muted)" }}> &middot; {r.notes}</span>}
               </span>
               {r.status === "ACTIVE" && (
-                <button onClick={() => endRelationship(r.id)} style={{ ...btnStyle, background: "#fff", color: "#dc2626", border: "1px solid #fca5a5" }}>End</button>
+                <button onClick={() => endRelationship(r.id)} style={{ ...btnStyle, background: "var(--surface)", color: "var(--error)", border: "1px solid var(--error)" }}>End</button>
               )}
             </div>
           ))}
-          {relationships.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No relationships yet.</p>}
+          {relationships.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No relationships yet.</p>}
         </Section>
 
         <Section title="Dependency graph">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>{graph?.note}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>{graph?.note}</p>
           {graph && graph.edges.length > 0 ? (
             <div>
               {graph.edges.map((e: any) => (
@@ -392,21 +392,21 @@ export default function AssetDetailPage() {
                   {assetLabel(e.asset_id)} &rarr; <strong>{e.relationship_type}</strong> &rarr; {assetLabel(e.related_asset_id)}
                 </div>
               ))}
-              {graph.truncated && <p style={{ color: "#92400e", fontSize: 12, marginTop: 8 }}>Graph truncated at max depth -- more relationships may exist beyond this point.</p>}
+              {graph.truncated && <p style={{ color: "var(--warning)", fontSize: 12, marginTop: 8 }}>Graph truncated at max depth -- more relationships may exist beyond this point.</p>}
             </div>
           ) : (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>No linked assets found.</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No linked assets found.</p>
           )}
         </Section>
 
         <Section title="Bill of materials">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Derived from PART_OF relationships plus linked spare parts -- no separate BOM table exists.
           </p>
           {bom && bom.lines.length > 0 ? (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
-                <tr style={{ textAlign: "left", color: "#64748b" }}>
+                <tr style={{ textAlign: "left", color: "var(--text-muted)" }}>
                   <th style={{ padding: "4px 0" }}>Part</th>
                   <th>Qty</th>
                   <th>Via</th>
@@ -414,18 +414,18 @@ export default function AssetDetailPage() {
               </thead>
               <tbody>
                 {bom.lines.map((l: any, idx: number) => (
-                  <tr key={idx} style={{ borderTop: "1px solid #f1f5f9" }}>
+                  <tr key={idx} style={{ borderTop: "1px solid var(--border)" }}>
                     <td style={{ padding: "4px 0" }}>{l.part_number} -- {l.name}</td>
                     <td>{l.quantity_required}</td>
-                    <td style={{ color: "#94a3b8" }}>{l.via_asset_name}</td>
+                    <td style={{ color: "var(--text-muted)" }}>{l.via_asset_name}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>No spare parts found via this asset&apos;s component tree.</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No spare parts found via this asset&apos;s component tree.</p>
           )}
-          {bom?.truncated && <p style={{ color: "#92400e", fontSize: 12, marginTop: 8 }}>Component tree truncated at max depth.</p>}
+          {bom?.truncated && <p style={{ color: "var(--warning)", fontSize: 12, marginTop: 8 }}>Component tree truncated at max depth.</p>}
         </Section>
 
         <Section title="Service contracts">
@@ -437,11 +437,11 @@ export default function AssetDetailPage() {
             <button onClick={addServiceContract} style={btnStyle}>Add</button>
           </div>
           {serviceContracts.map((c) => (
-            <div key={c.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={c.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               <strong>{c.provider}</strong> ({c.contract_type}) &middot; {c.start_date} &rarr; {c.end_date} <StatusBadge status={c.status} />
             </div>
           ))}
-          {serviceContracts.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No service contracts yet.</p>}
+          {serviceContracts.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No service contracts yet.</p>}
         </Section>
 
         <Section title="Calibration records">
@@ -454,12 +454,12 @@ export default function AssetDetailPage() {
             <button onClick={addCalibrationRecord} style={btnStyle}>Add</button>
           </div>
           {calibrationRecords.map((c) => (
-            <div key={c.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={c.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               {c.calibration_date} <StatusBadge status={c.result_status} /> {c.calibrated_by && <>&middot; {c.calibrated_by}</>}
-              {c.next_due_date && <span style={{ color: "#94a3b8" }}> &middot; next due {c.next_due_date}</span>}
+              {c.next_due_date && <span style={{ color: "var(--text-muted)" }}> &middot; next due {c.next_due_date}</span>}
             </div>
           ))}
-          {calibrationRecords.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No calibration records yet.</p>}
+          {calibrationRecords.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No calibration records yet.</p>}
         </Section>
 
         <Section title="Spare parts">
@@ -472,11 +472,11 @@ export default function AssetDetailPage() {
             <button onClick={addSparePart} style={btnStyle}>Link</button>
           </div>
           {spareParts.map((s) => (
-            <div key={s.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={s.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               {s.part_number ?? s.spare_part_id} &middot; qty required: {s.quantity_required}
             </div>
           ))}
-          {spareParts.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No spare parts linked yet.</p>}
+          {spareParts.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No spare parts linked yet.</p>}
         </Section>
 
         <Section title="Lifecycle events">
@@ -489,69 +489,69 @@ export default function AssetDetailPage() {
             <button onClick={addLifecycleEvent} style={btnStyle}>Add</button>
           </div>
           {lifecycleEvents.map((e) => (
-            <div key={e.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+            <div key={e.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
               <strong>{e.event_type}</strong> &middot; {e.event_date} {e.description && <>&middot; {e.description}</>}
             </div>
           ))}
-          {lifecycleEvents.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No lifecycle events recorded yet.</p>}
+          {lifecycleEvents.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No lifecycle events recorded yet.</p>}
         </Section>
 
         <Section title="Health profile">
           <p style={{ fontSize: 13 }}>Score: <strong>{healthProfile?.health_score ?? "null"}</strong></p>
-          <p style={{ color: "#94a3b8", fontSize: 12, marginTop: 6 }}>{healthProfile?.health_score_note}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 6 }}>{healthProfile?.health_score_note}</p>
         </Section>
 
         <Section title="Risk foundation">
           <p style={{ fontSize: 13 }}>Score: <strong>{riskFoundation?.risk_score ?? "null"}</strong></p>
-          <p style={{ color: "#94a3b8", fontSize: 12, marginTop: 6 }}>{riskFoundation?.risk_score_note}</p>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 6 }}>{riskFoundation?.risk_score_note}</p>
         </Section>
 
         <Section title="Maintenance history">
           {maintenanceHistory?.linked === false ? (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>{maintenanceHistory.detail}</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>{maintenanceHistory.detail}</p>
           ) : maintenanceHistory ? (
             <div style={{ fontSize: 13 }}>
-              <p style={{ color: "#64748b" }}>{maintenanceHistory.work_orders?.length ?? 0} work order(s), {maintenanceHistory.requests?.length ?? 0} request(s)</p>
+              <p style={{ color: "var(--text-muted)" }}>{maintenanceHistory.work_orders?.length ?? 0} work order(s), {maintenanceHistory.requests?.length ?? 0} request(s)</p>
               {maintenanceHistory.work_orders?.slice(0, 5).map((w: any) => (
-                <div key={w.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "4px 0" }}>{w.title} <StatusBadge status={w.status} /></div>
+                <div key={w.id} style={{ borderBottom: "1px solid var(--border)", padding: "4px 0" }}>{w.title} <StatusBadge status={w.status} /></div>
               ))}
             </div>
           ) : (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>Loading...</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>Loading...</p>
           )}
         </Section>
 
         <Section title="Failure history">
           {failureHistory?.linked === false ? (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>{failureHistory.detail}</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>{failureHistory.detail}</p>
           ) : failureHistory ? (
             failureHistory.events?.length > 0 ? failureHistory.events.map((f: any) => (
-              <div key={f.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+              <div key={f.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
                 <strong>{f.code}</strong> &middot; {f.cause_label} &middot; {f.severity}
-                <span style={{ color: "#94a3b8" }}> &middot; {f.detected_at}</span>
+                <span style={{ color: "var(--text-muted)" }}> &middot; {f.detected_at}</span>
               </div>
-            )) : <p style={{ color: "#94a3b8", fontSize: 13 }}>No failure events recorded.</p>
+            )) : <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No failure events recorded.</p>
           ) : (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>Loading...</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>Loading...</p>
           )}
         </Section>
 
         <Section title="Condition monitoring history">
           {conditionHistory?.linked === false ? (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>{conditionHistory.detail}</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>{conditionHistory.detail}</p>
           ) : conditionHistory ? (
             conditionHistory.results?.length > 0 ? conditionHistory.results.map((r: any) => (
-              <div key={r.id} style={{ borderBottom: "1px solid #f1f5f9", padding: "6px 0", fontSize: 13 }}>
+              <div key={r.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13 }}>
                 <strong>{r.rule_name}</strong> &middot; score {r.score} ({r.score_band}) <StatusBadge status={r.status} />
               </div>
-            )) : <p style={{ color: "#94a3b8", fontSize: 13 }}>No diagnostic results recorded.</p>
+            )) : <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No diagnostic results recorded.</p>
           ) : (
-            <p style={{ color: "#94a3b8", fontSize: 13 }}>Loading...</p>
+            <p style={{ color: "var(--text-muted)", fontSize: 13 }}>Loading...</p>
           )}
         </Section>
 
         <Section title="Replace">
-          <p style={{ color: "#94a3b8", fontSize: 12, marginBottom: 10 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
             Creates a REPLACES relationship and retires this asset -- its full history (specs, documents,
             warranties, costs) is kept exactly as-is, just hanging off a retired asset.
           </p>
@@ -568,12 +568,12 @@ export default function AssetDetailPage() {
           {decommissionCheck && (
             <div style={{ marginBottom: 10 }}>
               {decommissionCheck.safe_to_decommission ? (
-                <p style={{ color: "#047857", fontSize: 13 }}>No blockers -- safe to decommission.</p>
+                <p style={{ color: "var(--success)", fontSize: 13 }}>No blockers -- safe to decommission.</p>
               ) : (
                 <div>
-                  <p style={{ color: "#b91c1c", fontSize: 13, marginBottom: 6 }}>{decommissionCheck.blockers.length} blocker(s):</p>
+                  <p style={{ color: "var(--error)", fontSize: 13, marginBottom: 6 }}>{decommissionCheck.blockers.length} blocker(s):</p>
                   {decommissionCheck.blockers.map((b: any, idx: number) => (
-                    <div key={idx} style={{ fontSize: 12, color: "#92400e", padding: "2px 0" }}>&bull; {b.message}</div>
+                    <div key={idx} style={{ fontSize: 12, color: "var(--warning)", padding: "2px 0" }}>&bull; {b.message}</div>
                   ))}
                 </div>
               )}
@@ -590,7 +590,7 @@ export default function AssetDetailPage() {
             <button
               onClick={doDecommission}
               disabled={decommissionCheck && !decommissionCheck.safe_to_decommission && !decommissionOverride}
-              style={{ ...btnStyle, background: "#dc2626" }}
+              style={{ ...btnStyle, background: "var(--error)" }}
             >
               Decommission
             </button>

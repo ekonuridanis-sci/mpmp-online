@@ -57,50 +57,50 @@ export default function AlertSuppressionsPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Alert Suppressions</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         Time-boxed windows that record a reasoned pause on alerting for a machine or a whole organization. Starting
         a MACHINE-scoped suppression with reason MAINTENANCE also sets that machine&apos;s status to MAINTENANCE;
         ending one reverts it to ACTIVE. There is no background worker here to end a suppression automatically
         when its end time passes -- use &quot;End now&quot; to close one out and flip the machine status back.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 24 }}>
-        <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>New suppression</h2>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Scope</label>
-          <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+          <select value={scope} onChange={(e) => setScope(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             {SCOPES.map((s) => (<option key={s} value={s}>{s}</option>))}
           </select>
           {scope === "MACHINE" && (
             <>
               <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Machine</label>
-              <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+              <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
                 {machines.map((m) => (<option key={m.id} value={m.id}>{m.code} -- {m.name}</option>))}
               </select>
             </>
           )}
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Reason</label>
-          <select value={reason} onChange={(e) => setReason(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+          <select value={reason} onChange={(e) => setReason(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             {REASONS.map((r) => (<option key={r} value={r}>{r}</option>))}
           </select>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Starts at</label>
           <input type="datetime-local" value={startsAt} onChange={(e) => setStartsAt(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }} />
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Ends at (optional -- open-ended if blank)</label>
           <input type="datetime-local" value={endsAt} onChange={(e) => setEndsAt(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }} />
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Notes</label>
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
-          <button onClick={create} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }} />
+          <button onClick={create} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Start suppression
           </button>
-          {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+          {error && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{error}</div>}
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", height: "fit-content" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px var(--shadow)", height: "fit-content" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+              <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
                 <th style={{ padding: 12, fontSize: 13 }}>Scope</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Reason</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Window</th>
@@ -110,20 +110,20 @@ export default function AlertSuppressionsPage() {
             </thead>
             <tbody>
               {suppressions.map((s) => (
-                <tr key={s.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+                <tr key={s.id} style={{ borderTop: "1px solid var(--border)" }}>
                   <td style={{ padding: 12, fontSize: 13 }}>{machineLabel(s.machine_id)}</td>
                   <td style={{ padding: 12, fontSize: 13 }}>{s.reason}</td>
-                  <td style={{ padding: 12, fontSize: 12, color: "#64748b" }}>
+                  <td style={{ padding: 12, fontSize: 12, color: "var(--text-muted)" }}>
                     {new Date(s.starts_at).toLocaleString()} &rarr; {s.ends_at ? new Date(s.ends_at).toLocaleString() : "open-ended"}
                   </td>
                   <td style={{ padding: 12 }}>
-                    <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: s.is_active ? "#fffbeb" : "#f1f5f9", color: s.is_active ? "#92400e" : "#64748b" }}>
+                    <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: s.is_active ? "var(--warning-bg)" : "var(--border)", color: s.is_active ? "var(--warning)" : "var(--text-muted)" }}>
                       {s.is_active ? "ACTIVE" : "ENDED"}
                     </span>
                   </td>
                   <td style={{ padding: 12 }}>
                     {s.is_active && (
-                      <button onClick={() => endNow(s.id)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
+                      <button onClick={() => endNow(s.id)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
                         End now
                       </button>
                     )}
@@ -131,7 +131,7 @@ export default function AlertSuppressionsPage() {
                 </tr>
               ))}
               {suppressions.length === 0 && (
-                <tr><td colSpan={5} style={{ padding: 12, color: "#94a3b8", fontSize: 13 }}>No suppressions yet.</td></tr>
+                <tr><td colSpan={5} style={{ padding: 12, color: "var(--text-muted)", fontSize: 13 }}>No suppressions yet.</td></tr>
               )}
             </tbody>
           </table>

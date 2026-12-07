@@ -14,7 +14,7 @@ export default function DashboardPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>Dashboard</h1>
-      {error && <div style={{ color: "#dc2626" }}>{error}</div>}
+      {error && <div style={{ color: "var(--error)" }}>{error}</div>}
       {summary && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
           <Tile label="Machines" value={summary.machine_count} />
@@ -25,7 +25,7 @@ export default function DashboardPage() {
           />
         </div>
       )}
-      <Link href="/machines" style={{ color: "#2563eb", fontWeight: 600, textDecoration: "none" }}>
+      <Link href="/machines" style={{ color: "var(--gold-bright)", fontWeight: 600, textDecoration: "none" }}>
         Go to Boiler Monitoring &rarr;
       </Link>
     </div>
@@ -34,8 +34,8 @@ export default function DashboardPage() {
 
 function Tile({ label, value }: { label: string; value: any }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
-      <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6 }}>{label}</div>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
+      <div style={{ fontSize: 13, color: "var(--text-muted)", marginBottom: 6 }}>{label}</div>
       <div style={{ fontSize: 28, fontWeight: 700 }}>{value}</div>
     </div>
   );

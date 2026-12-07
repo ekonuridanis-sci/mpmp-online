@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-const inputStyle = { padding: 6, border: "1px solid #cbd5e1", borderRadius: 6, fontSize: 13 } as const;
-const btnStyle = { padding: "6px 10px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
+const inputStyle = { padding: 6, border: "1px solid var(--border)", borderRadius: 6, fontSize: 13 } as const;
+const btnStyle = { padding: "6px 10px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontSize: 12, cursor: "pointer" } as const;
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -75,18 +75,18 @@ export default function EmissionFactorsPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Emission Factors</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16, maxWidth: 680 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16, maxWidth: 680 }}>
         No emission factor ships baked into a fuel type -- every CO2/CH4/N2O-per-GJ figure below is entered explicitly.
         The &ldquo;Measurement code&rdquo; column is the numeric value an operator must enter for the &ldquo;Fuel Type&rdquo;
         input when recording a measurement batch for this fuel -- a pre-existing design this page does not change.
       </p>
-      {error && <div style={{ color: "#dc2626", marginBottom: 12, fontSize: 13 }}>{error}</div>}
-      {info && <div style={{ color: "#047857", marginBottom: 12, fontSize: 13 }}>{info}</div>}
+      {error && <div style={{ color: "var(--error)", marginBottom: 12, fontSize: 13 }}>{error}</div>}
+      {info && <div style={{ color: "var(--success)", marginBottom: 12, fontSize: 13 }}>{info}</div>}
 
       <Section title="Configured emission factors">
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
-            <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+            <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
               <th style={{ padding: 8, fontSize: 12 }}>Fuel</th>
               <th style={{ padding: 8, fontSize: 12 }}>Measurement code</th>
               <th style={{ padding: 8, fontSize: 12 }}>CO2 kg/GJ</th>
@@ -100,11 +100,11 @@ export default function EmissionFactorsPage() {
           </thead>
           <tbody>
             {factors.map((f) => (
-              <tr key={f.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+              <tr key={f.id} style={{ borderTop: "1px solid var(--border)" }}>
                 <td style={{ padding: 8, fontSize: 13 }}>
                   {f.fuel_name}
-                  {!f.fuel_type_id && <span style={{ color: "#94a3b8", fontSize: 11 }}> (legacy, unlinked)</span>}
-                  {f.is_demo && <span style={{ color: "#94a3b8", fontSize: 11 }}> (demo)</span>}
+                  {!f.fuel_type_id && <span style={{ color: "var(--text-muted)", fontSize: 11 }}> (legacy, unlinked)</span>}
+                  {f.is_demo && <span style={{ color: "var(--text-muted)", fontSize: 11 }}> (demo)</span>}
                 </td>
                 <td style={{ padding: 8, fontSize: 13, fontFamily: "monospace" }}>{f.fuel_type_code}</td>
                 <td style={{ padding: 8, fontSize: 13, fontFamily: "monospace" }}>{f.co2_kg_per_gj}</td>
@@ -115,7 +115,7 @@ export default function EmissionFactorsPage() {
                 <td style={{ padding: 8, fontSize: 13 }}>{f.is_active ? "active" : "inactive"}</td>
                 <td style={{ padding: 8, fontSize: 13 }}>
                   {f.fuel_type_id && (
-                    <button onClick={() => toggleActive(f.id, f.is_active)} style={{ ...btnStyle, background: "#fff", color: "#1e293b", border: "1px solid #cbd5e1" }}>
+                    <button onClick={() => toggleActive(f.id, f.is_active)} style={{ ...btnStyle, background: "var(--surface)", color: "var(--text-primary)", border: "1px solid var(--border)" }}>
                       {f.is_active ? "Deactivate" : "Activate"}
                     </button>
                   )}
@@ -123,7 +123,7 @@ export default function EmissionFactorsPage() {
               </tr>
             ))}
             {factors.length === 0 && (
-              <tr><td colSpan={9} style={{ padding: 8, fontSize: 13, color: "#94a3b8" }}>No emission factors configured yet.</td></tr>
+              <tr><td colSpan={9} style={{ padding: 8, fontSize: 13, color: "var(--text-muted)" }}>No emission factors configured yet.</td></tr>
             )}
           </tbody>
         </table>
@@ -131,7 +131,7 @@ export default function EmissionFactorsPage() {
 
       <Section title="Add an emission factor">
         {availableFuelTypes.length === 0 ? (
-          <p style={{ color: "#94a3b8", fontSize: 13 }}>
+          <p style={{ color: "var(--text-muted)", fontSize: 13 }}>
             Every fuel type in the catalogue already has an emission factor, or no fuel types exist yet -- add one on the Fuel Catalogue page first.
           </p>
         ) : (
@@ -169,14 +169,14 @@ export default function EmissionFactorsPage() {
       </Section>
 
       <Section title="GWP factors (IPCC reference)">
-        <p style={{ color: "#64748b", fontSize: 12, marginBottom: 10 }}>
+        <p style={{ color: "var(--text-muted)", fontSize: 12, marginBottom: 10 }}>
           Reference only -- used to fill in the GWP CH4/GWP N2O fields above. Not read automatically by the calculation
           engine, which stores GWP directly on each emission factor row above so a historical result never changes
           silently if this reference table is edited later.
         </p>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
-            <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+            <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
               <th style={{ padding: 8, fontSize: 12 }}>Gas</th>
               <th style={{ padding: 8, fontSize: 12 }}>AR version</th>
               <th style={{ padding: 8, fontSize: 12 }}>Value</th>
@@ -185,7 +185,7 @@ export default function EmissionFactorsPage() {
           </thead>
           <tbody>
             {gwpFactors.map((g) => (
-              <tr key={g.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+              <tr key={g.id} style={{ borderTop: "1px solid var(--border)" }}>
                 <td style={{ padding: 8, fontSize: 13 }}>{g.gas}</td>
                 <td style={{ padding: 8, fontSize: 13 }}>{g.gwp_version}</td>
                 <td style={{ padding: 8, fontSize: 13, fontFamily: "monospace" }}>{g.value}</td>

@@ -57,42 +57,42 @@ export default function WorkOrdersPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 20 }}>Work Orders</h1>
-      <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 20 }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 20 }}>
         <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>New work order</h2>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Machine</label>
-            <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               {machines.map((m) => (<option key={m.id} value={m.id}>{m.code} -- {m.name}</option>))}
             </select>
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Title</label>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, width: 260 }} />
+            <input value={title} onChange={(e) => setTitle(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, width: 260 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Type</label>
-            <select value={maintenanceType} onChange={(e) => setMaintenanceType(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={maintenanceType} onChange={(e) => setMaintenanceType(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               {MAINTENANCE_TYPES.map((t) => (<option key={t} value={t}>{t}</option>))}
             </select>
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Priority</label>
-            <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               {PRIORITIES.map((p) => (<option key={p} value={p}>{p}</option>))}
             </select>
           </div>
-          <button onClick={createWorkOrder} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+          <button onClick={createWorkOrder} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Create work order
           </button>
         </div>
-        {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+        {error && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{error}</div>}
       </div>
 
-      <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+      <div style={{ background: "var(--surface)", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px var(--shadow)" }}>
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
-            <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+            <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
               <th style={{ padding: 12, fontSize: 13 }}>Title</th>
               <th style={{ padding: 12, fontSize: 13 }}>Machine</th>
               <th style={{ padding: 12, fontSize: 13 }}>Type / Priority</th>
@@ -103,17 +103,17 @@ export default function WorkOrdersPage() {
           </thead>
           <tbody>
             {workOrders.map((w) => (
-              <tr key={w.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+              <tr key={w.id} style={{ borderTop: "1px solid var(--border)" }}>
                 <td style={{ padding: 12, fontWeight: 600 }}>{w.title}</td>
-                <td style={{ padding: 12, fontSize: 13, color: "#64748b" }}>{machineLabel(w.machine_id)}</td>
+                <td style={{ padding: 12, fontSize: 13, color: "var(--text-muted)" }}>{machineLabel(w.machine_id)}</td>
                 <td style={{ padding: 12, fontSize: 13 }}>{w.maintenance_type} / {w.priority}</td>
                 <td style={{ padding: 12, fontSize: 13 }}>{w.scheduled_date ?? "--"}</td>
                 <td style={{ padding: 12 }}>
-                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: "#eff6ff", color: "#1e40af" }}>{w.status}</span>
+                  <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: "var(--info-bg)", color: "var(--info)" }}>{w.status}</span>
                 </td>
                 <td style={{ padding: 12 }}>
                   {nextAction[w.status] && (
-                    <button onClick={() => advance(w)} style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
+                    <button onClick={() => advance(w)} style={{ background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
                       {nextAction[w.status]}
                     </button>
                   )}
@@ -122,7 +122,7 @@ export default function WorkOrdersPage() {
             ))}
           </tbody>
         </table>
-        {workOrders.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, padding: 12 }}>No work orders yet.</p>}
+        {workOrders.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, padding: 12 }}>No work orders yet.</p>}
       </div>
     </div>
   );

@@ -13,14 +13,14 @@ const RESULT_NEXT_STATUS: Record<string, string> = {
   IN_PROGRESS: "RESOLVED",
 };
 const BAND_COLOR: Record<string, { bg: string; fg: string }> = {
-  LOW: { bg: "#ecfdf5", fg: "#047857" },
-  MEDIUM: { bg: "#fffbeb", fg: "#92400e" },
-  HIGH: { bg: "#fef2f2", fg: "#b91c1c" },
+  LOW: { bg: "var(--success-bg)", fg: "var(--success)" },
+  MEDIUM: { bg: "var(--warning-bg)", fg: "var(--warning)" },
+  HIGH: { bg: "var(--error-bg)", fg: "var(--error)" },
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", marginBottom: 24 }}>
+    <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", marginBottom: 24 }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>{title}</h2>
       {children}
     </div>
@@ -152,7 +152,7 @@ export default function DiagnosticsPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Diagnostics &amp; Machine Events</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         Authored diagnostic rules matched against real currently-open alerts (no background scan exists here --
         see &quot;Evaluate a rule&quot; below to raise or refresh a diagnostic on demand). Each rule in this UI
         is built from a single ALERT_OPEN condition against one Alert Rule code; the API itself supports multiple
@@ -164,62 +164,62 @@ export default function DiagnosticsPage() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 10 }}>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Code</label>
-            <input value={ruleCode} onChange={(e) => setRuleCode(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input value={ruleCode} onChange={(e) => setRuleCode(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Name</label>
-            <input value={ruleName} onChange={(e) => setRuleName(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input value={ruleName} onChange={(e) => setRuleName(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Machine type</label>
-            <select value={machineTypeId} onChange={(e) => setMachineTypeId(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={machineTypeId} onChange={(e) => setMachineTypeId(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               {machineTypes.map((mt) => (<option key={mt.id} value={mt.id}>{mt.name}</option>))}
             </select>
           </div>
           <div style={{ gridColumn: "span 3" }}>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Grounded in alert rule (ALERT_OPEN condition)</label>
-            <select value={alertRuleCode} onChange={(e) => setAlertRuleCode(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            <select value={alertRuleCode} onChange={(e) => setAlertRuleCode(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }}>
               <option value="">-- select an alert rule --</option>
               {alertRules.map((ar) => (<option key={ar.id} value={ar.code}>{ar.code} -- {ar.name}</option>))}
             </select>
           </div>
           <div style={{ gridColumn: "span 3" }}>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Potential causes (hypothesis -- never &quot;confirmed cause&quot;)</label>
-            <textarea value={potentialCauses} onChange={(e) => setPotentialCauses(e.target.value)} rows={2} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <textarea value={potentialCauses} onChange={(e) => setPotentialCauses(e.target.value)} rows={2} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div style={{ gridColumn: "span 3" }}>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Recommended inspections</label>
-            <textarea value={recommendedInspections} onChange={(e) => setRecommendedInspections(e.target.value)} rows={2} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <textarea value={recommendedInspections} onChange={(e) => setRecommendedInspections(e.target.value)} rows={2} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Base confidence (0-100)</label>
-            <input type="number" value={baseConfidence} onChange={(e) => setBaseConfidence(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input type="number" value={baseConfidence} onChange={(e) => setBaseConfidence(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Severity points</label>
-            <input type="number" value={severityPoints} onChange={(e) => setSeverityPoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input type="number" value={severityPoints} onChange={(e) => setSeverityPoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Support pts / condition</label>
-            <input type="number" value={supportPoints} onChange={(e) => setSupportPoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input type="number" value={supportPoints} onChange={(e) => setSupportPoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Persistence pts / hour</label>
-            <input type="number" value={persistencePoints} onChange={(e) => setPersistencePoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input type="number" value={persistencePoints} onChange={(e) => setPersistencePoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Recurrence points</label>
-            <input type="number" value={recurrencePoints} onChange={(e) => setRecurrencePoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            <input type="number" value={recurrencePoints} onChange={(e) => setRecurrencePoints(e.target.value)} style={{ width: "100%", padding: 8, border: "1px solid var(--border)", borderRadius: 6 }} />
           </div>
         </div>
-        <button onClick={createRule} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+        <button onClick={createRule} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
           Create rule
         </button>
-        {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+        {error && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{error}</div>}
 
         <table style={{ width: "100%", borderCollapse: "collapse", marginTop: 16 }}>
           <thead>
-            <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+            <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
               <th style={{ padding: 10, fontSize: 13 }}>Code / Name</th>
               <th style={{ padding: 10, fontSize: 13 }}>Base confidence</th>
               <th style={{ padding: 10, fontSize: 13 }}>Enabled</th>
@@ -227,16 +227,16 @@ export default function DiagnosticsPage() {
           </thead>
           <tbody>
             {rules.map((r) => (
-              <tr key={r.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+              <tr key={r.id} style={{ borderTop: "1px solid var(--border)" }}>
                 <td style={{ padding: 10, fontSize: 13 }}>
-                  <strong>{r.name}</strong> <span style={{ color: "#94a3b8", fontFamily: "monospace" }}>({r.code})</span>
+                  <strong>{r.name}</strong> <span style={{ color: "var(--text-muted)", fontFamily: "monospace" }}>({r.code})</span>
                 </td>
                 <td style={{ padding: 10, fontSize: 13 }}>{r.base_confidence}</td>
                 <td style={{ padding: 10, fontSize: 13 }}>{r.is_enabled ? "Yes" : "No"}</td>
               </tr>
             ))}
             {rules.length === 0 && (
-              <tr><td colSpan={3} style={{ padding: 10, color: "#94a3b8", fontSize: 13 }}>No diagnostic rules yet.</td></tr>
+              <tr><td colSpan={3} style={{ padding: 10, color: "var(--text-muted)", fontSize: 13 }}>No diagnostic rules yet.</td></tr>
             )}
           </tbody>
         </table>
@@ -246,22 +246,22 @@ export default function DiagnosticsPage() {
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Diagnostic rule</label>
-            <select value={evalRuleId} onChange={(e) => setEvalRuleId(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, minWidth: 220 }}>
+            <select value={evalRuleId} onChange={(e) => setEvalRuleId(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, minWidth: 220 }}>
               <option value="">-- select --</option>
               {rules.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
             </select>
           </div>
           <div>
             <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Machine</label>
-            <select value={evalMachineId} onChange={(e) => setEvalMachineId(e.target.value)} style={{ padding: 8, border: "1px solid #cbd5e1", borderRadius: 6, minWidth: 220 }}>
+            <select value={evalMachineId} onChange={(e) => setEvalMachineId(e.target.value)} style={{ padding: 8, border: "1px solid var(--border)", borderRadius: 6, minWidth: 220 }}>
               {machines.map((m) => (<option key={m.id} value={m.id}>{m.code} -- {m.name}</option>))}
             </select>
           </div>
-          <button onClick={evaluate} style={{ padding: "8px 14px", background: "#1e293b", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+          <button onClick={evaluate} style={{ padding: "8px 14px", background: "var(--surface-active)", color: "var(--text-primary)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Evaluate now
           </button>
         </div>
-        <p style={{ color: "#94a3b8", fontSize: 12, marginTop: 8 }}>
+        <p style={{ color: "var(--text-muted)", fontSize: 12, marginTop: 8 }}>
           Fails with a clear error if the machine has no currently-OPEN alert matching this rule&apos;s alert rule
           code -- a diagnostic is never raised without real matching evidence.
         </p>
@@ -270,7 +270,7 @@ export default function DiagnosticsPage() {
       <Section title="Raised diagnostics">
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
-            <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+            <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
               <th style={{ padding: 10, fontSize: 13 }}>Machine</th>
               <th style={{ padding: 10, fontSize: 13 }}>Rule</th>
               <th style={{ padding: 10, fontSize: 13 }}>Score</th>
@@ -284,7 +284,7 @@ export default function DiagnosticsPage() {
               const band = BAND_COLOR[r.score_band] ?? BAND_COLOR.LOW;
               return (
                 <Fragment key={r.id}>
-                  <tr style={{ borderTop: "1px solid #e2e8f0" }}>
+                  <tr style={{ borderTop: "1px solid var(--border)" }}>
                     <td style={{ padding: 10, fontSize: 13 }}>{machineLabel(r.machine_id)}</td>
                     <td style={{ padding: 10, fontSize: 13 }}>{ruleLabel(r.diagnostic_rule_id)}</td>
                     <td style={{ padding: 10 }}>
@@ -296,41 +296,41 @@ export default function DiagnosticsPage() {
                     <td style={{ padding: 10, fontSize: 13 }}>{r.is_recurrent ? `Yes (${r.occurrence_count_30d}x/30d)` : "No"}</td>
                     <td style={{ padding: 10, whiteSpace: "nowrap" }}>
                       {RESULT_NEXT_ACTION[r.status] && (
-                        <button onClick={() => advanceResult(r)} style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12, marginRight: 6 }}>
+                        <button onClick={() => advanceResult(r)} style={{ background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12, marginRight: 6 }}>
                           {RESULT_NEXT_ACTION[r.status]}
                         </button>
                       )}
-                      <button onClick={() => toggleExpand(r.id)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
+                      <button onClick={() => toggleExpand(r.id)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
                         {expandedResult === r.id ? "Hide actions" : "Actions"}
                       </button>
                     </td>
                   </tr>
                   {expandedResult === r.id && (
                     <tr key={`${r.id}-actions`}>
-                      <td colSpan={6} style={{ padding: "0 10px 16px", background: "#f8fafc" }}>
+                      <td colSpan={6} style={{ padding: "0 10px 16px", background: "var(--bg-elevated)" }}>
                         <div style={{ paddingTop: 10 }}>
                           <div style={{ display: "flex", gap: 6, marginBottom: 10 }}>
                             <input
                               value={actionDraft}
                               onChange={(e) => setActionDraft(e.target.value)}
                               placeholder="Add a follow-up action..."
-                              style={{ flex: 1, padding: 6, border: "1px solid #cbd5e1", borderRadius: 6 }}
+                              style={{ flex: 1, padding: 6, border: "1px solid var(--border)", borderRadius: 6 }}
                             />
-                            <button onClick={() => addAction(r.id)} style={{ padding: "6px 10px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontSize: 12 }}>
+                            <button onClick={() => addAction(r.id)} style={{ padding: "6px 10px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontSize: 12 }}>
                               Add
                             </button>
                           </div>
                           {(actionsByResult[r.id] ?? []).map((act) => (
-                            <div key={act.id} style={{ borderBottom: "1px solid #e2e8f0", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between" }}>
-                              <span style={{ textDecoration: act.status === "DONE" ? "line-through" : "none", color: act.status === "DONE" ? "#94a3b8" : "inherit" }}>
+                            <div key={act.id} style={{ borderBottom: "1px solid var(--border)", padding: "6px 0", fontSize: 13, display: "flex", justifyContent: "space-between" }}>
+                              <span style={{ textDecoration: act.status === "DONE" ? "line-through" : "none", color: act.status === "DONE" ? "var(--text-muted)" : "inherit" }}>
                                 {act.description}
                               </span>
-                              <button onClick={() => toggleActionDone(act.id, r.id, act.status)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "2px 8px", cursor: "pointer", fontSize: 11 }}>
+                              <button onClick={() => toggleActionDone(act.id, r.id, act.status)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "2px 8px", cursor: "pointer", fontSize: 11 }}>
                                 {act.status === "DONE" ? "Reopen" : "Mark done"}
                               </button>
                             </div>
                           ))}
-                          {(actionsByResult[r.id] ?? []).length === 0 && <p style={{ color: "#94a3b8", fontSize: 13 }}>No follow-up actions yet.</p>}
+                          {(actionsByResult[r.id] ?? []).length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13 }}>No follow-up actions yet.</p>}
                         </div>
                       </td>
                     </tr>
@@ -339,7 +339,7 @@ export default function DiagnosticsPage() {
               );
             })}
             {results.length === 0 && (
-              <tr><td colSpan={6} style={{ padding: 10, color: "#94a3b8", fontSize: 13 }}>No diagnostics raised yet.</td></tr>
+              <tr><td colSpan={6} style={{ padding: 10, color: "var(--text-muted)", fontSize: 13 }}>No diagnostics raised yet.</td></tr>
             )}
           </tbody>
         </table>

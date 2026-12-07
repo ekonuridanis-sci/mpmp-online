@@ -17,22 +17,39 @@ const NAV = [
 ];
 
 function NavLink({ href, label, pathname }: { href: string; label: string; pathname: string | null }) {
+  const active = !!pathname?.startsWith(href);
   return (
     <Link
       href={href}
+      className={`mpmp-navlink${active ? " mpmp-navlink-active" : ""}`}
       style={{
         display: "block",
         padding: "10px 12px",
         borderRadius: 6,
         marginBottom: 4,
-        color: pathname?.startsWith(href) ? "#fff" : "#94a3b8",
-        background: pathname?.startsWith(href) ? "#1e293b" : "transparent",
+        color: active ? "var(--gold-bright)" : "var(--text-secondary)",
+        background: active ? "var(--surface-active)" : "transparent",
+        borderLeft: active ? "2px solid var(--gold)" : "2px solid transparent",
         textDecoration: "none",
         fontSize: 14,
       }}
     >
       {label}
     </Link>
+  );
+}
+
+function NavSection({ title, items, pathname }: { title: string; items: { href: string; label: string }[]; pathname: string | null }) {
+  if (items.length === 0) return null;
+  return (
+    <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid var(--border)" }}>
+      <div style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 1, color: "var(--text-muted)", padding: "0 12px 8px" }}>
+        {title}
+      </div>
+      {items.map((n) => (
+        <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
+      ))}
+    </div>
   );
 }
 
@@ -57,7 +74,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       .finally(() => setChecked(true));
   }, [router]);
 
-  if (!checked) return <div style={{ padding: 40 }}>Loading...</div>;
+  if (!checked)
+    return (
+      <div style={{ padding: 40, background: "var(--bg)", color: "var(--text-primary)", minHeight: "100vh" }}>
+        Loading...
+      </div>
+    );
 
   const perms: string[] = user?.permissions ?? [];
   const isSuperAdmin = !!user?.roles?.includes("SUPER_ADMIN");
@@ -122,102 +144,89 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   ].filter((n) => n.show);
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif" }}>
-      <aside style={{ width: 240, background: "#0f172a", color: "#e2e8f0", padding: 20 }}>
-        <div style={{ fontWeight: 700, fontSize: 18, marginBottom: 24 }}>MPMP</div>
-        <nav>
+    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, sans-serif", background: "var(--bg)" }}>
+      <aside
+        style={{
+          width: 240,
+          flexShrink: 0,
+          background: "var(--bg-elevated)",
+          color: "var(--text-primary)",
+          borderRight: "1px solid var(--border)",
+          display: "flex",
+          flexDirection: "column",
+          position: "sticky",
+          top: 0,
+          height: "100vh",
+        }}
+      >
+        <div
+          className="mpmp-logo-glow"
+          style={{
+            fontWeight: 700,
+            fontSize: 18,
+            padding: "20px 20px 16px",
+            color: "var(--gold-bright)",
+            letterSpacing: 1,
+            flexShrink: 0,
+          }}
+        >
+          MPMP
+        </div>
+        <nav style={{ flex: 1, overflowY: "auto", padding: "0 20px" }}>
           {NAV.map((n) => (
             <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
           ))}
-          {visibleRefNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Reference Data</div>
-              {visibleRefNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleConditionNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Condition Monitoring</div>
-              {visibleConditionNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleReportingNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Reporting</div>
-              {visibleReportingNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleAnalyticsNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Analytics</div>
-              {visibleAnalyticsNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleTargetsNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Targets &amp; KPI</div>
-              {visibleTargetsNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleHistorianNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Historian &amp; Data Quality</div>
-              {visibleHistorianNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleCommandCenterNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Command Center</div>
-              {visibleCommandCenterNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
-          {visibleAdminNav.length > 0 && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid #1e293b" }}>
-              <div style={{ fontSize: 11, textTransform: "uppercase", color: "#64748b", padding: "0 12px 8px" }}>Administration</div>
-              {visibleAdminNav.map((n) => (
-                <NavLink key={n.href} href={n.href} label={n.label} pathname={pathname} />
-              ))}
-            </div>
-          )}
+          <NavSection title="Reference Data" items={visibleRefNav} pathname={pathname} />
+          <NavSection title="Condition Monitoring" items={visibleConditionNav} pathname={pathname} />
+          <NavSection title="Reporting" items={visibleReportingNav} pathname={pathname} />
+          <NavSection title="Analytics" items={visibleAnalyticsNav} pathname={pathname} />
+          <NavSection title="Targets & KPI" items={visibleTargetsNav} pathname={pathname} />
+          <NavSection title="Historian & Data Quality" items={visibleHistorianNav} pathname={pathname} />
+          <NavSection title="Command Center" items={visibleCommandCenterNav} pathname={pathname} />
+          <NavSection title="Administration" items={visibleAdminNav} pathname={pathname} />
+          <div style={{ height: 12 }} />
         </nav>
-        <div style={{ position: "absolute", bottom: 20, fontSize: 12, color: "#64748b" }}>
-          {user && (
-            <>
-              <div>{user.full_name}</div>
-              <div>{user.roles?.join(", ")}</div>
-              <button
-                onClick={() => {
-                  // batch 15: actually revoke the session server-side, not
-                  // just forget the token client-side. Best-effort -- a
-                  // failed revoke (e.g. token already expired) should
-                  // never block the user from leaving the app.
-                  api.logout().catch(() => {});
-                  clearToken();
-                  router.push("/login");
-                }}
-                style={{ marginTop: 8, background: "none", border: "1px solid #334155", color: "#e2e8f0", padding: "4px 10px", borderRadius: 4, cursor: "pointer" }}
-              >
-                Sign out
-              </button>
-            </>
-          )}
-        </div>
+        {user && (
+          <div
+            style={{
+              flexShrink: 0,
+              padding: "16px 20px",
+              borderTop: "1px solid var(--border)",
+              fontSize: 12,
+              color: "var(--text-muted)",
+            }}
+          >
+            <div style={{ color: "var(--text-secondary)", fontWeight: 600 }}>{user.full_name}</div>
+            <div>{user.roles?.join(", ")}</div>
+            <button
+              className="mpmp-signout"
+              onClick={() => {
+                // batch 15: actually revoke the session server-side, not
+                // just forget the token client-side. Best-effort -- a
+                // failed revoke (e.g. token already expired) should
+                // never block the user from leaving the app.
+                api.logout().catch(() => {});
+                clearToken();
+                router.push("/login");
+              }}
+              style={{
+                marginTop: 8,
+                background: "none",
+                border: "1px solid var(--border-strong)",
+                color: "var(--text-secondary)",
+                padding: "4px 10px",
+                borderRadius: 4,
+                cursor: "pointer",
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        )}
       </aside>
-      <main style={{ flex: 1, padding: 32, background: "#f8fafc" }}>{children}</main>
+      <main style={{ flex: 1, padding: 32, background: "var(--bg)", color: "var(--text-primary)", minHeight: "100vh" }}>
+        {children}
+      </main>
     </div>
   );
 }

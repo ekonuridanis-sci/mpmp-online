@@ -61,37 +61,37 @@ export default function MaintenanceRecommendationsPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Maintenance Recommendations</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         In the original platform, recommendations are only ever produced by an automatic condition-assessment
         scoring engine, which is out of scope here. This ported version lets an engineer log one by hand so the
         review -&gt; approve workflow stays testable end to end; approving creates a real maintenance request.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 24 }}>
-        <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>New recommendation</h2>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Machine</label>
           <select value={machineId} onChange={(e) => setMachineId(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             {machines.map((m) => (<option key={m.id} value={m.id}>{m.code} -- {m.name}</option>))}
           </select>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Recommended action</label>
           <textarea value={recommendedAction} onChange={(e) => setRecommendedAction(e.target.value)} rows={3}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }} />
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }} />
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Urgency</label>
           <select value={urgency} onChange={(e) => setUrgency(e.target.value)}
-            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+            style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             {URGENCIES.map((u) => (<option key={u} value={u}>{u}</option>))}
           </select>
-          <button onClick={createRec} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+          <button onClick={createRec} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             Create recommendation
           </button>
-          {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+          {error && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{error}</div>}
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", height: "fit-content" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px var(--shadow)", height: "fit-content" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+              <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
                 <th style={{ padding: 12, fontSize: 13 }}>Machine</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Recommended action</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Urgency</th>
@@ -101,21 +101,21 @@ export default function MaintenanceRecommendationsPage() {
             </thead>
             <tbody>
               {recs.map((r) => (
-                <tr key={r.id} style={{ borderTop: "1px solid #e2e8f0" }}>
+                <tr key={r.id} style={{ borderTop: "1px solid var(--border)" }}>
                   <td style={{ padding: 12, fontSize: 13 }}>{machineLabel(r.machine_id)}</td>
                   <td style={{ padding: 12, fontSize: 13 }}>{r.recommended_action}</td>
                   <td style={{ padding: 12, fontSize: 13 }}>{r.urgency}</td>
                   <td style={{ padding: 12 }}>
-                    <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: "#eff6ff", color: "#1e40af" }}>{r.status}</span>
+                    <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: "var(--info-bg)", color: "var(--info)" }}>{r.status}</span>
                   </td>
                   <td style={{ padding: 12, whiteSpace: "nowrap" }}>
                     {nextAction[r.status] && (
-                      <button onClick={() => advance(r)} style={{ background: "#2563eb", color: "#fff", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12, marginRight: 6 }}>
+                      <button onClick={() => advance(r)} style={{ background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12, marginRight: 6 }}>
                         {nextAction[r.status]}
                       </button>
                     )}
                     {(r.status === "PROPOSED" || r.status === "REVIEWED") && (
-                      <button onClick={() => reject(r)} style={{ background: "none", border: "1px solid #fca5a5", color: "#b91c1c", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
+                      <button onClick={() => reject(r)} style={{ background: "none", border: "1px solid var(--error)", color: "var(--error)", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
                         Reject
                       </button>
                     )}
@@ -124,7 +124,7 @@ export default function MaintenanceRecommendationsPage() {
               ))}
             </tbody>
           </table>
-          {recs.length === 0 && <p style={{ color: "#94a3b8", fontSize: 13, padding: 12 }}>No recommendations yet.</p>}
+          {recs.length === 0 && <p style={{ color: "var(--text-muted)", fontSize: 13, padding: 12 }}>No recommendations yet.</p>}
         </div>
       </div>
     </div>

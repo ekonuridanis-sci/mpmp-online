@@ -7,8 +7,8 @@ const SCOPE_TYPES = ["ORGANIZATION", "MACHINE"];
 const PERIOD_PRESETS = ["LAST_7_DAYS", "LAST_30_DAYS", "LAST_90_DAYS", "MONTH_TO_DATE", "QUARTER_TO_DATE", "YEAR_TO_DATE"];
 
 const STATUS_COLOR: Record<string, { bg: string; fg: string }> = {
-  COMPLETED: { bg: "#ecfdf5", fg: "#047857" },
-  FAILED: { bg: "#fef2f2", fg: "#b91c1c" },
+  COMPLETED: { bg: "var(--success-bg)", fg: "var(--success)" },
+  FAILED: { bg: "var(--error-bg)", fg: "var(--error)" },
 };
 
 export default function GeneratedReportsPage() {
@@ -99,28 +99,28 @@ export default function GeneratedReportsPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Generated Reports</h1>
-      <p style={{ color: "#64748b", fontSize: 13, marginBottom: 16 }}>
+      <p style={{ color: "var(--text-muted)", fontSize: 13, marginBottom: 16 }}>
         Each generation queries this platform&apos;s own live data (never a stub) and stores the resulting numbers as a
         snapshot. Download converts that stored snapshot into a real XLSX or CSV file on request -- PDF is not
         supported (no PDF-rendering library in this ported platform). Regenerating creates a new, higher-version row
         and marks the prior one superseded; a completed report is never edited in place.
       </p>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1.6fr", gap: 24 }}>
-        <div style={{ background: "#fff", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", height: "fit-content" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)", height: "fit-content" }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 12 }}>Generate a report</h2>
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>From definition (optional)</label>
-          <select value={definitionId} onChange={(e) => setDefinitionId(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+          <select value={definitionId} onChange={(e) => setDefinitionId(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             <option value="">-- ad hoc --</option>
             {definitions.filter((d) => d.is_enabled).map((d) => (<option key={d.id} value={d.id}>{d.report_name} ({d.report_type})</option>))}
           </select>
           {!selectedDefinition && (
             <>
               <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Report type</label>
-              <select value={adHocReportType} onChange={(e) => setAdHocReportType(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+              <select value={adHocReportType} onChange={(e) => setAdHocReportType(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
                 {REPORT_TYPES.map((t) => (<option key={t} value={t}>{t}</option>))}
               </select>
               <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Scope</label>
-              <select value={adHocScopeType} onChange={(e) => setAdHocScopeType(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+              <select value={adHocScopeType} onChange={(e) => setAdHocScopeType(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
                 {SCOPE_TYPES.map((t) => (<option key={t} value={t}>{t}</option>))}
               </select>
             </>
@@ -128,25 +128,25 @@ export default function GeneratedReportsPage() {
           {effectiveScopeType === "MACHINE" && (
             <>
               <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Machine</label>
-              <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+              <select value={machineId} onChange={(e) => setMachineId(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
                 {machines.map((m) => (<option key={m.id} value={m.id}>{m.code} -- {m.name}</option>))}
               </select>
             </>
           )}
           <label style={{ display: "block", fontSize: 13, marginBottom: 4 }}>Period</label>
-          <select value={periodPreset} onChange={(e) => setPeriodPreset(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid #cbd5e1", borderRadius: 6 }}>
+          <select value={periodPreset} onChange={(e) => setPeriodPreset(e.target.value)} style={{ width: "100%", padding: 8, marginBottom: 10, border: "1px solid var(--border)", borderRadius: 6 }}>
             {PERIOD_PRESETS.map((p) => (<option key={p} value={p}>{p}</option>))}
           </select>
-          <button onClick={generate} disabled={busy} style={{ padding: "8px 14px", background: "#2563eb", color: "#fff", border: "none", borderRadius: 6, fontWeight: 600 }}>
+          <button onClick={generate} disabled={busy} style={{ padding: "8px 14px", background: "var(--gold)", color: "var(--on-gold)", border: "none", borderRadius: 6, fontWeight: 600 }}>
             {busy ? "Generating..." : "Generate now"}
           </button>
-          {error && <div style={{ color: "#dc2626", marginTop: 8, fontSize: 13 }}>{error}</div>}
+          {error && <div style={{ color: "var(--error)", marginTop: 8, fontSize: 13 }}>{error}</div>}
         </div>
 
-        <div style={{ background: "#fff", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", height: "fit-content" }}>
+        <div style={{ background: "var(--surface)", borderRadius: 10, overflow: "hidden", boxShadow: "0 1px 3px var(--shadow)", height: "fit-content" }}>
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
             <thead>
-              <tr style={{ background: "#f1f5f9", textAlign: "left" }}>
+              <tr style={{ background: "var(--surface-hover)", textAlign: "left" }}>
                 <th style={{ padding: 12, fontSize: 13 }}>Type / Scope</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Period</th>
                 <th style={{ padding: 12, fontSize: 13 }}>Status / Version</th>
@@ -156,28 +156,28 @@ export default function GeneratedReportsPage() {
             </thead>
             <tbody>
               {archives.map((a) => {
-                const c = STATUS_COLOR[a.status] ?? { bg: "#f1f5f9", fg: "#64748b" };
+                const c = STATUS_COLOR[a.status] ?? { bg: "var(--surface-hover)", fg: "var(--text-muted)" };
                 return (
                   <Fragment key={a.id}>
-                    <tr style={{ borderTop: "1px solid #e2e8f0" }}>
+                    <tr style={{ borderTop: "1px solid var(--border)" }}>
                       <td style={{ padding: 12, fontSize: 13 }}>
                         {a.report_type}
-                        <div style={{ color: "#94a3b8", fontSize: 11 }}>{machineLabel(a.machine_id)}</div>
+                        <div style={{ color: "var(--text-muted)", fontSize: 11 }}>{machineLabel(a.machine_id)}</div>
                       </td>
-                      <td style={{ padding: 12, fontSize: 12, color: "#64748b" }}>{a.period_start} &rarr; {a.period_end}</td>
+                      <td style={{ padding: 12, fontSize: 12, color: "var(--text-muted)" }}>{a.period_start} &rarr; {a.period_end}</td>
                       <td style={{ padding: 12 }}>
                         <span style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999, background: c.bg, color: c.fg }}>{a.status}</span>
-                        <span style={{ color: "#94a3b8", fontSize: 11, marginLeft: 6 }}>
+                        <span style={{ color: "var(--text-muted)", fontSize: 11, marginLeft: 6 }}>
                           v{a.report_version}{a.superseded_by_id ? " (superseded)" : ""}
                         </span>
                       </td>
-                      <td style={{ padding: 12, fontSize: 12, color: "#64748b" }}>{new Date(a.generated_at).toLocaleString()}</td>
+                      <td style={{ padding: 12, fontSize: 12, color: "var(--text-muted)" }}>{new Date(a.generated_at).toLocaleString()}</td>
                       <td style={{ padding: 12, whiteSpace: "nowrap" }}>
-                        <button onClick={() => toggleExpand(a)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12, marginRight: 6 }}>
+                        <button onClick={() => toggleExpand(a)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12, marginRight: 6 }}>
                           {expanded === a.id ? "Hide" : "View"}
                         </button>
                         {a.status === "COMPLETED" && !a.superseded_by_id && (
-                          <button onClick={() => regenerate(a.id)} style={{ background: "none", border: "1px solid #cbd5e1", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
+                          <button onClick={() => regenerate(a.id)} style={{ background: "none", border: "1px solid var(--border)", borderRadius: 4, padding: "4px 10px", cursor: "pointer", fontSize: 12 }}>
                             Regenerate
                           </button>
                         )}
@@ -185,20 +185,20 @@ export default function GeneratedReportsPage() {
                     </tr>
                     {expanded === a.id && (
                       <tr>
-                        <td colSpan={5} style={{ padding: 16, background: "#f8fafc" }}>
-                          {a.status === "FAILED" && <div style={{ color: "#b91c1c", fontSize: 13, marginBottom: 8 }}>{a.error_message}</div>}
+                        <td colSpan={5} style={{ padding: 16, background: "var(--bg-elevated)" }}>
+                          {a.status === "FAILED" && <div style={{ color: "var(--error)", fontSize: 13, marginBottom: 8 }}>{a.error_message}</div>}
                           {a.status === "COMPLETED" && (
                             <>
                               <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 12 }}>
                                 {Object.entries(detailById[a.id]?.content?.summary ?? {}).map(([k, v]) => (
-                                  <div key={k} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 6, padding: "8px 12px" }}>
-                                    <div style={{ fontSize: 11, color: "#94a3b8" }}>{k}</div>
+                                  <div key={k} style={{ background: "var(--surface)", border: "1px solid var(--border)", borderRadius: 6, padding: "8px 12px" }}>
+                                    <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{k}</div>
                                     <div style={{ fontSize: 15, fontWeight: 600 }}>{String(v)}</div>
                                   </div>
                                 ))}
                               </div>
-                              <button onClick={() => download(a.id, "XLSX", a.report_type)} style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: "#2563eb", marginRight: 16, cursor: "pointer", textDecoration: "underline" }}>Download .xlsx</button>
-                              <button onClick={() => download(a.id, "CSV", a.report_type)} style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: "#2563eb", cursor: "pointer", textDecoration: "underline" }}>Download .csv</button>
+                              <button onClick={() => download(a.id, "XLSX", a.report_type)} style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: "var(--gold-bright)", marginRight: 16, cursor: "pointer", textDecoration: "underline" }}>Download .xlsx</button>
+                              <button onClick={() => download(a.id, "CSV", a.report_type)} style={{ background: "none", border: "none", padding: 0, fontSize: 12, color: "var(--gold-bright)", cursor: "pointer", textDecoration: "underline" }}>Download .csv</button>
                             </>
                           )}
                         </td>
@@ -208,7 +208,7 @@ export default function GeneratedReportsPage() {
                 );
               })}
               {archives.length === 0 && (
-                <tr><td colSpan={5} style={{ padding: 12, color: "#94a3b8", fontSize: 13 }}>No reports generated yet.</td></tr>
+                <tr><td colSpan={5} style={{ padding: 12, color: "var(--text-muted)", fontSize: 13 }}>No reports generated yet.</td></tr>
               )}
             </tbody>
           </table>
