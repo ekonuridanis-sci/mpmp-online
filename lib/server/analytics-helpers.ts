@@ -4,6 +4,7 @@
 // the original STEP12 backend.
 import { db } from "./db";
 import { ApiError } from "./http";
+import { toDateStr } from "./serializers";
 import {
   fitLinearRegression,
   classifyDataSufficiency,
@@ -59,7 +60,17 @@ export async function fetchKpiSeries(machineId: string, kpiCode: string, periodS
       AND cr.status = 'CALCULATED' AND mb.period_date BETWEEN ${periodStart} AND ${periodEnd}
     ORDER BY mb.period_date ASC
   `;
-  return rows.map((r) => ({ date: typeof r.period_date === "string" ? r.period_date.slice(0, 10) : r.period_date, value: parseFloat(r.value) }));
+  // period_date is a `date` column -- the driver hands it back as a
+  // Date-like object, not a string (same quirk documented next to
+  // resolveTarget's effective_from comparison in targets-helpers.ts), so
+  // the old `typeof === "string"` check here never matched and this
+  // always returned the raw Date object unnormalized. Harmless while the
+  // only two callers (fetchPeriodAverage, fetchPeerValues-adjacent code)
+  // never looked at `.date`, but the new per-day efficiency-series route
+  // exposes it straight to the client, where it rendered as a full ISO
+  // timestamp instead of "YYYY-MM-DD". Reusing `toDateStr` (serializers.ts)
+  // fixes it at the source for every current and future caller.
+  return rows.map((r) => ({ date: toDateStr(r.period_date) as string, value: parseFloat(r.value) }));
 }
 
 export async function fetchPeriodAverage(machineId: string, kpiCode: string, periodStart: string, periodEnd: string): Promise<number | null> {

@@ -66,6 +66,11 @@ export const api = {
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>("/auth/change-password", { method: "POST", body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }) }),
   dashboardSummary: () => request<any>("/dashboard/summary"),
+  dashboardEfficiencySeries: (machineId: string, periodPreset?: string) => {
+    const qs = new URLSearchParams({ machine_id: machineId });
+    if (periodPreset) qs.set("period_preset", periodPreset);
+    return request<any>(`/dashboard/efficiency-series?${qs.toString()}`);
+  },
   energySummary: () => request<any>("/energy/summary"),
   emissionsSummary: () => request<any>("/emissions/summary"),
   listMachines: () => request<any[]>("/machines"),
