@@ -75,6 +75,7 @@ export const api = {
   emissionsSummary: () => request<any>("/emissions/summary"),
   listMachines: () => request<any[]>("/machines"),
   getMachine: (id: string) => request<any>(`/machines/${id}`),
+  resetDemoData: (id: string) => request<{ machine_id: string; deleted_batches: number; deleted_alerts: number }>(`/machines/${id}/demo-data`, { method: "DELETE" }),
   listMachineParameters: (id: string) => request<any[]>(`/machines/${id}/parameters`),
   listBatches: (machineId: string) => request<any[]>(`/measurement-batches?machine_id=${machineId}`),
   getBatch: (id: string) => request<any>(`/measurement-batches/${id}`),

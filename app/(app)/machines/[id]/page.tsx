@@ -15,6 +15,9 @@ export default function MachineDetailPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<any[]>([]);
+  const [resetArmed, setResetArmed] = useState(false);
+  const [resetBusy, setResetBusy] = useState(false);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
 
   function load() {
     api.getMachine(id).then(setMachine);
@@ -56,6 +59,28 @@ export default function MachineDetailPage() {
     }
   }
 
+  async function resetDemoData() {
+    if (!resetArmed) {
+      setResetArmed(true);
+      return;
+    }
+    setResetBusy(true);
+    setResetMessage(null);
+    setError(null);
+    try {
+      const result = await api.resetDemoData(id);
+      setResetMessage(`Dihapus: ${result.deleted_batches} batch, ${result.deleted_alerts} alert. Mesin ini sekarang kosong, siap diisi ulang.`);
+      setResults([]);
+      setActiveBatch(null);
+      load();
+    } catch (e: any) {
+      setError(e.message);
+    } finally {
+      setResetBusy(false);
+      setResetArmed(false);
+    }
+  }
+
   async function viewBatchResults(batchId: string) {
     setError(null);
     try {
@@ -70,7 +95,7 @@ export default function MachineDetailPage() {
   return (
     <div>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>{machine?.name}</h1>
-      <p style={{ color: "var(--text-muted)", marginBottom: 20 }}>
+      <p style={{ color: "var(--text-muted)", marginBottom: 8 }}>
         {machine?.code} · Rated capacity {machine?.rated_capacity} {machine?.rated_capacity_unit}
         {machine?.is_demo && (
           <span style={{ marginLeft: 8, fontSize: 11, background: "var(--warning-bg)", color: "var(--warning)", padding: "2px 6px", borderRadius: 4 }}>
@@ -78,6 +103,38 @@ export default function MachineDetailPage() {
           </span>
         )}
       </p>
+
+      {machine?.is_demo && (
+        <div style={{ marginBottom: 20 }}>
+          <button
+            onClick={resetDemoData}
+            disabled={resetBusy}
+            style={{
+              padding: "6px 12px",
+              background: resetArmed ? "var(--error)" : "var(--surface)",
+              color: resetArmed ? "var(--on-gold)" : "var(--error)",
+              border: "1px solid var(--error)",
+              borderRadius: 6,
+              fontSize: 12,
+              fontWeight: 600,
+            }}
+          >
+            {resetBusy ? "Menghapus..." : resetArmed ? "Klik sekali lagi untuk konfirmasi hapus semua data" : "Reset data demo mesin ini"}
+          </button>
+          {resetArmed && !resetBusy && (
+            <button
+              onClick={() => setResetArmed(false)}
+              style={{ marginLeft: 8, padding: "6px 12px", background: "none", border: "1px solid var(--border)", borderRadius: 6, fontSize: 12, color: "var(--text-muted)" }}
+            >
+              Batal
+            </button>
+          )}
+          <p style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 4 }}>
+            Menghapus permanen semua measurement batch, hasil kalkulasi, dan alert milik mesin DEMO ini saja -- tidak memengaruhi mesin lain.
+          </p>
+          {resetMessage && <div style={{ color: "var(--success)", fontSize: 12, marginTop: 4 }}>{resetMessage}</div>}
+        </div>
+      )}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }}>
         <div style={{ background: "var(--surface)", borderRadius: 10, padding: 20, boxShadow: "0 1px 3px var(--shadow)" }}>
